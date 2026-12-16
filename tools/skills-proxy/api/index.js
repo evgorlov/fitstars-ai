@@ -402,7 +402,8 @@ module.exports = async (req, res) => {
   const q = req.query || {};
   let path = String(Array.isArray(q.path) ? q.path.join('/') : q.path || '').replace(/^\/+|\/+$/g, '');
   const agent = agentOf(req.headers['user-agent']);
-  const wantsHtml = agent === 'browser' || agent === 'preview';
+  // ?view=html и ?view=text — принудительно показать витрину или текст (для проверки).
+  const wantsHtml = q.view === 'html' || (q.view !== 'text' && (agent === 'browser' || agent === 'preview'));
   const count = req.method === 'GET' && q.nolog === undefined;
 
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Только чтение.');
