@@ -1,0 +1,711 @@
+{
+ "title": "Скиллхаб FitStars",
+ "snapshot": "2026-12-17",
+ "skillhub": "https://agent-tools.fitstars.team",
+ "course": "https://research.bingo/ai-course/",
+ "shelves": [
+  {
+   "id": "start",
+   "title": "Старт",
+   "hint": "С чего начать и что пригодится каждому",
+   "icon": "Rocket",
+   "tint": "lilac"
+  },
+  {
+   "id": "design",
+   "title": "Материалы и тексты",
+   "hint": "Презентации, отчёты, письма, креативы",
+   "icon": "Sparkles_stars",
+   "tint": "pink"
+  },
+  {
+   "id": "data",
+   "title": "Данные и цифры",
+   "hint": "Посчитать, проверить, найти источник",
+   "icon": "Upward_dynamics",
+   "tint": "sky"
+  },
+  {
+   "id": "crm",
+   "title": "Маркетинг и CRM",
+   "hint": "Рассылки, механики, лендинги, тарифы",
+   "icon": "Mail",
+   "tint": "peach"
+  },
+  {
+   "id": "tasks",
+   "title": "Задачи и продукт",
+   "hint": "Jira, бэклог, разбор задач",
+   "icon": "Note_check",
+   "tint": "mint"
+  },
+  {
+   "id": "media",
+   "title": "Связь и медиа",
+   "hint": "Telegram, записи, расшифровки",
+   "icon": "Cloud_Chat2",
+   "tint": "butter"
+  },
+  {
+   "id": "dev",
+   "title": "Разработка",
+   "hint": "Ревью, стенды, сборка скиллов",
+   "icon": "Lightning_bolt",
+   "tint": "lilac"
+  },
+  {
+   "id": "infra",
+   "title": "Серверы и сети",
+   "hint": "Для DevOps и администраторов",
+   "icon": "Locker",
+   "tint": "sky"
+  }
+ ],
+ "skills": [
+  {
+   "id": "neyro-start",
+   "title": null,
+   "tagline": null,
+   "shelf": "start",
+   "access": [
+    "free"
+   ],
+   "source": "own",
+   "ref": "neyro-start"
+  },
+  {
+   "id": "handoff",
+   "title": null,
+   "tagline": null,
+   "shelf": "start",
+   "access": [
+    "free"
+   ],
+   "source": "own",
+   "ref": "handoff"
+  },
+  {
+   "id": "eli5",
+   "title": "Объясни просто",
+   "tagline": "Объяснит любую тему совсем простыми словами, как пятилетнему.",
+   "shelf": "start",
+   "access": [
+    "free"
+   ],
+   "source": "skillhub",
+   "dl": 0,
+   "icon": "Lamp_light"
+  },
+  {
+   "id": "telegram-friendly",
+   "title": "Ответ для Telegram",
+   "tagline": "Оформит ответ так, чтобы он вставлялся в Telegram без кривой разметки.",
+   "shelf": "start",
+   "access": [
+    "free"
+   ],
+   "source": "skillhub",
+   "dl": 5,
+   "icon": "Cloud_Chat3"
+  },
+  {
+   "id": "chat-board",
+   "title": "Доска чатов",
+   "tagline": "Одна страница со статусами всех рабочих чатов: что ждёт тебя, что в работе.",
+   "shelf": "start",
+   "access": [
+    "free"
+   ],
+   "source": "skillhub",
+   "dl": 0,
+   "icon": "Note"
+  },
+  {
+   "id": "retrospective",
+   "title": "Ретро недели",
+   "tagline": "Соберёт, что было за неделю: что получилось, что нет и что поменять.",
+   "shelf": "start",
+   "access": [
+    "free"
+   ],
+   "source": "skillhub",
+   "dl": 2,
+   "icon": "Refresh2"
+  },
+  {
+   "id": "deck",
+   "title": null,
+   "tagline": null,
+   "shelf": "design",
+   "access": [
+    "free"
+   ],
+   "source": "own",
+   "ref": "deck"
+  },
+  {
+   "id": "fitstars-dashboard-design",
+   "title": "Стиль отчётов",
+   "tagline": "Оформит отчёт или дашборд в фирменном стиле FitStars.",
+   "shelf": "design",
+   "access": [
+    "free"
+   ],
+   "source": "course",
+   "icon": "Upward_dynamics",
+   "note": "Курс «Бюро раскрытий», дело 10"
+  },
+  {
+   "id": "stripo-email-html",
+   "title": "Письмо для Stripo",
+   "tagline": "Соберёт адаптивный HTML письма по готовому тексту и баннеру.",
+   "shelf": "design",
+   "access": [
+    "free"
+   ],
+   "source": "skillhub",
+   "dl": 4,
+   "icon": "Mail_Open"
+  },
+  {
+   "id": "creative-ai",
+   "title": "Креативы с ИИ",
+   "tagline": "Картинки и короткие ролики для рекламных креативов.",
+   "shelf": "design",
+   "access": [
+    "key"
+   ],
+   "source": "skillhub",
+   "need": "Личный ключ OpenRouter",
+   "dl": 0,
+   "icon": "Hand_Imagination"
+  },
+  {
+   "id": "fitstars-landing-generator",
+   "title": "Лендинг на сайт",
+   "tagline": "Соберёт лендинг и подготовит его к выкладке на сайт FitStars.",
+   "shelf": "design",
+   "access": [
+    "key"
+   ],
+   "source": "skillhub",
+   "need": "Токен админки, выдаёт разработка",
+   "dl": 4,
+   "icon": "Star2"
+  },
+  {
+   "id": "ru-writeup",
+   "title": "Технический текст по-русски",
+   "tagline": "Превратит техническое обсуждение в связный и понятный текст.",
+   "shelf": "design",
+   "access": [
+    "free"
+   ],
+   "source": "skillhub",
+   "dl": 4,
+   "icon": "Note_Hand"
+  },
+  {
+   "id": "sepia-ru",
+   "title": "Текст без штампов",
+   "tagline": "Русская настройка для скилла sepia: убирает из текста следы нейросети.",
+   "shelf": "design",
+   "access": [
+    "free"
+   ],
+   "source": "skillhub",
+   "need": "Ставится вместе со скиллом sepia",
+   "dl": 1,
+   "icon": "Book"
+  },
+  {
+   "id": "buro-kb",
+   "title": "База знаний по данным",
+   "tagline": "Формулы метрик, карта баз и обязательные фильтры, чтобы цифры считались правильно.",
+   "shelf": "data",
+   "access": [
+    "key"
+   ],
+   "source": "course",
+   "need": "Ключ курса «Бюро раскрытий»",
+   "icon": "Book_open",
+   "note": "Курс «Бюро раскрытий», дело 04"
+  },
+  {
+   "id": "buro-metabase",
+   "title": "Цифры из Metabase",
+   "tagline": "Заказы, выручка, подписки и конверсии: каждая цифра с источником.",
+   "shelf": "data",
+   "access": [
+    "key"
+   ],
+   "source": "course",
+   "need": "Личный ключ Metabase у Миши и NetBird",
+   "icon": "Upward_dynamics",
+   "note": "Курс «Бюро раскрытий», дело 04"
+  },
+  {
+   "id": "metabase",
+   "title": "Metabase из терминала",
+   "tagline": "SQL-запросы, сохранённые вопросы, дашборды и выгрузки.",
+   "shelf": "data",
+   "access": [
+    "key",
+    "code"
+   ],
+   "source": "skillhub",
+   "need": "Ключ Metabase",
+   "dl": 7,
+   "icon": "Downward_dynamics"
+  },
+  {
+   "id": "amocrm",
+   "title": "AmoCRM",
+   "tagline": "Работа с аккаунтом AmoCRM прямо из чата.",
+   "shelf": "data",
+   "access": [
+    "key"
+   ],
+   "source": "skillhub",
+   "need": "Токен своего аккаунта AmoCRM",
+   "dl": 0,
+   "icon": "Hand_shake"
+  },
+  {
+   "id": "carrot-referee",
+   "title": null,
+   "tagline": null,
+   "shelf": "crm",
+   "access": [
+    "key"
+   ],
+   "source": "own",
+   "need": "Claude с подключённым MCP Carrot quest",
+   "ref": "carrot-referee"
+  },
+  {
+   "id": "cq-mechanic-change",
+   "title": "Механики Carrot quest",
+   "tagline": "Разобраться, почему механика не сработала, поменять её и сверить результат.",
+   "shelf": "crm",
+   "access": [
+    "key"
+   ],
+   "source": "skillhub",
+   "need": "Доступ к Carrot quest",
+   "dl": 6,
+   "icon": "Carrot"
+  },
+  {
+   "id": "fitstars-cq-funnel",
+   "title": "Telegram-воронка триала",
+   "tagline": "Работа с воронкой пробного периода в Carrot quest.",
+   "shelf": "crm",
+   "access": [
+    "key"
+   ],
+   "source": "skillhub",
+   "need": "Доступ к Carrot quest",
+   "dl": 1,
+   "icon": "Cloud_Chat2",
+   "note": "Личный скилл автора"
+  },
+  {
+   "id": "landing-n8n",
+   "title": "Формы и игры на n8n",
+   "tagline": "Бэкенд для форм на лендингах и промо-игр.",
+   "shelf": "crm",
+   "access": [
+    "key"
+   ],
+   "source": "skillhub",
+   "need": "Доступ к n8n и NetBird",
+   "dl": 7,
+   "icon": "Confetti"
+  },
+  {
+   "id": "certificate-template",
+   "title": "Шаблоны сертификатов",
+   "tagline": "Добавить или поправить дизайн подарочного сертификата без разработчика.",
+   "shelf": "crm",
+   "access": [
+    "key"
+   ],
+   "source": "skillhub",
+   "need": "Токен админки",
+   "dl": 1,
+   "icon": "Gift"
+  },
+  {
+   "id": "admin-tariffs",
+   "title": "Тарифы в админке",
+   "tagline": "Создать или изменить тариф в админке FitStars.",
+   "shelf": "crm",
+   "access": [
+    "key"
+   ],
+   "source": "skillhub",
+   "need": "Доступ в админку",
+   "dl": 1,
+   "icon": "Bag_money"
+  },
+  {
+   "id": "kinescope",
+   "title": "Видео в Kinescope",
+   "tagline": "Найти и разобрать видео из библиотеки FitStars.",
+   "shelf": "crm",
+   "access": [
+    "key"
+   ],
+   "source": "skillhub",
+   "need": "Доступ к Kinescope",
+   "dl": 4,
+   "icon": "Video_circle"
+  },
+  {
+   "id": "jira-task",
+   "title": "Задача в Jira",
+   "tagline": "Создаст или допишет задачу в принятом формате по короткому описанию.",
+   "shelf": "tasks",
+   "access": [
+    "key"
+   ],
+   "source": "skillhub",
+   "need": "Доступ к Jira",
+   "dl": 27,
+   "icon": "Note_check2"
+  },
+  {
+   "id": "jira-task-mobile",
+   "title": "Мобильная задача в Jira",
+   "tagline": "То же для задач мобильного приложения и ТВ.",
+   "shelf": "tasks",
+   "access": [
+    "key"
+   ],
+   "source": "skillhub",
+   "need": "Доступ к Jira",
+   "dl": 0,
+   "icon": "Note_check2"
+  },
+  {
+   "id": "jira-transitions",
+   "title": "Статус задачи",
+   "tagline": "Переведёт задачу в нужный статус одной фразой.",
+   "shelf": "tasks",
+   "access": [
+    "key"
+   ],
+   "source": "skillhub",
+   "need": "Доступ к Jira",
+   "dl": 11,
+   "icon": "Refresh2"
+  },
+  {
+   "id": "jira-n8n",
+   "title": "Автоматизации Jira",
+   "tagline": "Правила вида «когда задача переходит в X, назначь Y», без кода.",
+   "shelf": "tasks",
+   "access": [
+    "key"
+   ],
+   "source": "skillhub",
+   "need": "Права администратора Jira",
+   "dl": 4,
+   "icon": "Lightning_bolt_circle"
+  },
+  {
+   "id": "fitstars-atlassian",
+   "title": "Jira и Confluence из терминала",
+   "tagline": "Задачи и страницы через командную строку.",
+   "shelf": "tasks",
+   "access": [
+    "key",
+    "code"
+   ],
+   "source": "skillhub",
+   "need": "Доступ к Jira и Confluence",
+   "dl": 8,
+   "icon": "Note"
+  },
+  {
+   "id": "product-decomposition",
+   "title": "Разбор продуктовой задачи",
+   "tagline": "Разложит задачу с макетом на эпики и истории.",
+   "shelf": "tasks",
+   "access": [
+    "key"
+   ],
+   "source": "skillhub",
+   "need": "Доступ к Jira",
+   "dl": 4,
+   "icon": "Calendar",
+   "note": "Личный скилл автора"
+  },
+  {
+   "id": "backlog-triage",
+   "title": "Разбор бэклога",
+   "tagline": "Проверит задачи бэклога на актуальность.",
+   "shelf": "tasks",
+   "access": [
+    "key"
+   ],
+   "source": "skillhub",
+   "need": "Доступ к Jira",
+   "dl": 1,
+   "icon": "Trash",
+   "note": "Личный скилл автора"
+  },
+  {
+   "id": "telegram-cli",
+   "title": "Личный Telegram",
+   "tagline": "Прочитает чаты, найдёт сообщение, скачает файл и отправит с твоего «да».",
+   "shelf": "media",
+   "access": [
+    "key",
+    "code"
+   ],
+   "source": "skillhub",
+   "need": "Свои ключи приложения Telegram",
+   "dl": 12,
+   "icon": "Cloud_Chat2"
+  },
+  {
+   "id": "watch-webinar",
+   "title": "Запись вебинара",
+   "tagline": "Запишет вебинар, трансляцию или созвон со звука компьютера.",
+   "shelf": "media",
+   "access": [],
+   "source": "skillhub",
+   "dl": 6,
+   "icon": "Eye_smile"
+  },
+  {
+   "id": "elevenlabs",
+   "title": "Расшифровка и озвучка",
+   "tagline": "Аудио и видео в текст со спикерами, а также озвучка текста.",
+   "shelf": "media",
+   "access": [
+    "key"
+   ],
+   "source": "skillhub",
+   "need": "Ключ ElevenLabs",
+   "dl": 3,
+   "icon": "Notification_bell"
+  },
+  {
+   "id": "codex-judge",
+   "title": "Второе мнение",
+   "tagline": "Отдаст ответ или план на независимую проверку другой модели.",
+   "shelf": "media",
+   "access": [
+    "key"
+   ],
+   "source": "skillhub",
+   "need": "Доступ к Codex",
+   "dl": 3,
+   "icon": "Finger_Up"
+  },
+  {
+   "id": "fsb-task-review",
+   "title": "Ревью своей ветки",
+   "tagline": "Глубокая проверка ветки перед запросом на слияние.",
+   "shelf": "dev",
+   "access": [
+    "team"
+   ],
+   "source": "skillhub",
+   "dl": 0
+  },
+  {
+   "id": "fowler-review",
+   "title": "Ревью по Фаулеру",
+   "tagline": "Поиск запахов кода по каталогу рефакторингов.",
+   "shelf": "dev",
+   "access": [
+    "team"
+   ],
+   "source": "skillhub",
+   "dl": 13,
+   "note": "Личный скилл автора"
+  },
+  {
+   "id": "fsb-skills-builder",
+   "title": "Сборка скиллов",
+   "tagline": "Создаст или поправит скилл и проверит его на примерах.",
+   "shelf": "dev",
+   "access": [
+    "team"
+   ],
+   "source": "skillhub",
+   "dl": 1
+  },
+  {
+   "id": "fsb-skills-retro",
+   "title": "Ретро скиллов",
+   "tagline": "Разберёт ошибки скиллов и превратит их в правила.",
+   "shelf": "dev",
+   "access": [
+    "team"
+   ],
+   "source": "skillhub",
+   "dl": 0
+  },
+  {
+   "id": "fsb-dev-stands-sync",
+   "title": "Фикс на все стенды",
+   "tagline": "Донесёт исправление до каждого дев-стенда приложения.",
+   "shelf": "dev",
+   "access": [
+    "team"
+   ],
+   "source": "skillhub",
+   "dl": 0
+  },
+  {
+   "id": "dev-db",
+   "title": "База дев-стенда",
+   "tagline": "SQL-запросы к базе тестового стенда.",
+   "shelf": "dev",
+   "access": [
+    "team"
+   ],
+   "source": "skillhub",
+   "dl": 2,
+   "note": "Личный скилл автора"
+  },
+  {
+   "id": "mcp-server-standard",
+   "title": "Стандарт MCP-серверов",
+   "tagline": "Как проектировать и проверять корпоративные MCP-серверы.",
+   "shelf": "dev",
+   "access": [
+    "team"
+   ],
+   "source": "skillhub",
+   "dl": 2
+  },
+  {
+   "id": "kubo",
+   "title": "Свой сервер",
+   "tagline": "Виртуальная машина для сотрудника: создать, зайти, опубликовать сайт.",
+   "shelf": "infra",
+   "access": [
+    "team"
+   ],
+   "source": "skillhub",
+   "dl": 26
+  },
+  {
+   "id": "dnsctl",
+   "title": "DNS-зоны",
+   "tagline": "Посмотреть и поменять записи доменов, история изменений.",
+   "shelf": "infra",
+   "access": [
+    "team"
+   ],
+   "source": "skillhub",
+   "dl": 14
+  },
+  {
+   "id": "dnsctl-windows",
+   "title": "DNS-зоны для Windows",
+   "tagline": "То же, что dnsctl, для Windows.",
+   "shelf": "infra",
+   "access": [
+    "team"
+   ],
+   "source": "skillhub",
+   "dl": 2
+  },
+  {
+   "id": "mcphub-admin",
+   "title": "Управление MCPHub",
+   "tagline": "Администрирование корпоративного каталога MCP-серверов.",
+   "shelf": "infra",
+   "access": [
+    "team"
+   ],
+   "source": "skillhub",
+   "dl": 5
+  },
+  {
+   "id": "migrate-to-balancer",
+   "title": "Перевод на балансировщик",
+   "tagline": "Проведёт сервис через балансировщик и переключит сертификаты.",
+   "shelf": "infra",
+   "access": [
+    "team"
+   ],
+   "source": "skillhub",
+   "dl": 5
+  },
+  {
+   "id": "yandex-cloud-api",
+   "title": "Yandex Cloud API",
+   "tagline": "Справочник по прямым вызовам API облака.",
+   "shelf": "infra",
+   "access": [
+    "team"
+   ],
+   "source": "skillhub",
+   "dl": 4
+  },
+  {
+   "id": "yandex-billing",
+   "title": "Расходы Yandex Cloud",
+   "tagline": "Сколько потрачено за день, месяц или период, по сервисам.",
+   "shelf": "infra",
+   "access": [
+    "team"
+   ],
+   "source": "skillhub",
+   "dl": 4,
+   "icon": "Bag_money"
+  },
+  {
+   "id": "scaffold-docker-app",
+   "title": "Заготовка деплоя",
+   "tagline": "Соберёт Ansible-деплой для нового Docker-приложения.",
+   "shelf": "infra",
+   "access": [
+    "team"
+   ],
+   "source": "skillhub",
+   "dl": 4
+  },
+  {
+   "id": "edgecenter-cloud-api",
+   "title": "Облако EdgeCenter",
+   "tagline": "Порты и группы безопасности виртуальных машин.",
+   "shelf": "infra",
+   "access": [
+    "team"
+   ],
+   "source": "skillhub",
+   "dl": 1
+  },
+  {
+   "id": "ssl-inventory",
+   "title": "Сертификаты",
+   "tagline": "Где и как хранятся TLS-сертификаты.",
+   "shelf": "infra",
+   "access": [
+    "team"
+   ],
+   "source": "skillhub",
+   "dl": 1
+  },
+  {
+   "id": "ansible-group-vars",
+   "title": "Переменные Ansible",
+   "tagline": "Добавит или обновит переменные сразу в нескольких сервисах.",
+   "shelf": "infra",
+   "access": [
+    "team"
+   ],
+   "source": "skillhub",
+   "dl": 0
+  }
+ ]
+}

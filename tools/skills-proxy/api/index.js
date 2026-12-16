@@ -270,7 +270,7 @@ document.querySelectorAll('[data-copy]').forEach(function(b){
   });
 });`;
 
-function page({ title, description, url, image, body }) {
+function page({ title, description, url, image, body, css, js }) {
   return `<!doctype html>
 <html lang="ru">
 <head>
@@ -285,7 +285,7 @@ function page({ title, description, url, image, body }) {
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:image" content="${esc(image)}">
 <link rel="icon" href="/assets/Icons/opt/128/FitStar_Star_circle_img.webp">
-<style>${CSS}</style>
+<style>${CSS}${css || ''}</style>
 </head>
 <body>
 <div class="wrap">
@@ -300,7 +300,7 @@ ${body}
   <a href="https://github.com/evgorlov/fitstars-ai">Репозиторий</a>
 </footer>
 </div>
-<script>${JS}</script>
+<script>${JS}${js || ''}</script>
 </body>
 </html>`;
 }
@@ -348,7 +348,7 @@ function indexHtml(catalog, counts) {
   });
 }
 
-function skillHtml(s, counts) {
+function skillHtml(s, counts, back) {
   const n = (counts[s.path] || {}).total || 0;
   const prompt = promptOf(s);
   const onlyLink = prompt === linkOf(s);
@@ -359,7 +359,7 @@ function skillHtml(s, counts) {
     ['Запусков', n ? String(n) : ''],
   ].filter((f) => f[1]);
   const body = `
-<a class="back" href="/">← Все скиллы</a>
+<a class="back" href="${back || '/'}">← Все скиллы</a>
 <section class="detail">
   <div class="cover" style="background:${tintOf(s)}"><img src="${iconOf(s, 512)}" alt="" width="512" height="512"></div>
   <div>
@@ -384,6 +384,218 @@ function skillHtml(s, counts) {
     image: ORIGIN + iconOf(s, 512),
     body,
   });
+}
+
+
+// ---------- витрина, версия 2: единый каталог с полками и поиском ----------
+
+let v2Cache = { at: 0, data: null };
+async function getCatalogV2() {
+  if (v2Cache.data && Date.now() - v2Cache.at < 60000) return v2Cache.data;
+  const [f, own] = await Promise.all([repoFile('catalog-v2.json'), getCatalog()]);
+  if (!f.ok) return v2Cache.data || null;
+  try {
+    const data = JSON.parse(f.body);
+    data.skills = (data.skills || [])
+      .map((s) => {
+        if (!s.ref) return s;
+        const o = own.skills.find((x) => x.id === s.ref);
+        return o ? { ...o, ...Object.fromEntries(Object.entries(s).filter(([, v]) => v !== null && v !== undefined)), need: s.need || o.needs } : null;
+      })
+      .filter((s) => s && s.id && s.title && s.shelf);
+    v2Cache = { at: Date.now(), data };
+    return data;
+  } catch (e) {
+    console.error('catalog-v2.json не разобран', String(e && e.message));
+    return v2Cache.data || null;
+  }
+}
+
+const ACCESS = { free: 'Без ключей', key: 'Нужен доступ', code: 'Claude Code', team: 'Для разработки' };
+const shelfOf = (cat, s) => cat.shelves.find((x) => x.id === s.shelf) || {};
+const iconV2 = (cat, s, size) => `/assets/Icons/opt/${size || 128}/${encodeURIComponent(s.icon || shelfOf(cat, s).icon || 'Star')}_img.webp`;
+const tintV2 = (cat, s) => TINTS[s.tint && s.source !== 'own' ? s.tint : shelfOf(cat, s).tint] || TINTS.lilac;
+const usesOf = (s, counts) => (s.source === 'own' ? (counts[s.path] || {}).total || 0 : s.dl || 0);
+
+const CSS2 = `
+:root{--t-pink:#FFEEF8;--t-lilac:#F1EDFB;--t-sky:#EBF4FC;--t-mint:#EEF8ED;--t-peach:#FFF3EB;--t-butter:#FFF8E0}
+.hub-hero{padding:20px 0 8px}
+.hub-hero h1{font-size:clamp(36px,5vw,60px);margin-bottom:14px}
+.hub-hero .lead{margin-bottom:8px;max-width:640px}
+.hub-hero .eyebrow{color:var(--fg-3)}
+.bar{position:sticky;top:0;z-index:5;background:#fff;margin:0 -32px;padding:14px 32px 12px;border-bottom:1px solid transparent}
+.bar.stuck{border-color:var(--line)}
+.search{display:block;width:100%;height:56px;border-radius:var(--r-pill);border:1.5px solid var(--line);padding:0 24px;font:500 17px/1 var(--font);color:var(--fg);background:#fff;outline:none;-webkit-appearance:none}
+.search:focus{border-color:var(--fg)}
+.search::placeholder{color:var(--fg-4)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-top:12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:38px;padding:0 16px;border-radius:var(--r-pill);background:var(--chip);border:1.5px solid transparent;font:600 14px/1 var(--font);color:var(--fg-2);cursor:pointer;white-space:nowrap}
+.chip .n{margin-left:6px;font-weight:500;color:var(--fg-3)}
+.chip[aria-pressed="true"]{background:#fff;border-color:var(--fg);color:var(--fg)}
+.chip.sep{margin-left:8px;background:var(--t-mint)}
+.found{margin:18px 0 0;font-size:14px;color:var(--fg-3)}
+.shelf{padding-top:36px}
+.shelf h2{font-size:28px;line-height:1.15;margin:0 0 4px;text-align:left}
+.shelf .hint{margin:0 0 18px;font-size:15px;color:var(--fg-3)}
+.hgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.hc{display:flex;flex-direction:column;background:#fff;border-radius:20px;box-shadow:var(--shadow);text-decoration:none;overflow:hidden;transition:transform .15s}
+.hc:hover{transform:translateY(-3px)}
+.hc .cv{height:84px;display:flex;align-items:center;justify-content:center}
+.hc .cv img{width:52px;height:52px}
+.hc .b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.hc h3{font:700 16px/1.2 var(--font);margin:0}
+.hc p{margin:0;font-size:13px;line-height:1.35;color:var(--fg-2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tags{margin-top:auto;padding-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{font:600 11px/1 var(--font);padding:5px 8px;border-radius:var(--r-pill);white-space:nowrap;color:var(--fg)}
+.tag.free{background:var(--t-mint)}.tag.key{background:var(--t-butter)}.tag.code{background:var(--t-lilac)}.tag.team{background:var(--chip);color:var(--fg-2)}
+.tag.cnt{padding-inline:0;color:var(--fg-3);font-weight:500}
+.none{display:none;margin-top:36px}
+.howto{background:var(--panel);border-radius:var(--r-panel);padding:40px;margin:64px 0 72px}
+.howto h2{margin-bottom:24px;font-size:32px;text-align:left}
+.howto ol{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:0 0 28px;padding:0;list-style:none}
+.howto li b{display:block;font-size:18px;margin-bottom:6px}
+.howto li{font-size:15px;line-height:1.45;color:var(--fg-2)}
+.detail .tags{margin:0 0 20px}
+.detail .tag{font-size:13px;padding:7px 12px}
+.detail .mono{font:500 14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--fg-3);margin:-12px 0 20px}
+[hidden]{display:none!important}
+@media (max-width:1100px){.hgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:860px){.hgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.howto ol{grid-template-columns:1fr}.hub-hero{text-align:left}}
+@media (max-width:600px){.bar{margin:0 -16px;padding:10px 16px}.search{height:50px;font-size:16px;padding:0 20px}.hgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hc{border-radius:16px}.hc .cv{height:68px}.hc .cv img{width:44px;height:44px}.hc .b{padding:10px 12px 12px}.hc h3{font-size:15px}.hc p{font-size:12.5px}.shelf{padding-top:28px}.shelf h2{font-size:24px;text-align:left}.howto{padding:24px;border-radius:24px;margin:48px 0}.howto h2{font-size:26px;text-align:left}.hub-hero h1{font-size:34px}}
+`;
+
+const JS2 = `
+(function(){
+  var q=document.getElementById('q'),bar=document.querySelector('.bar'),chips=[].slice.call(document.querySelectorAll('.chip[data-shelf]')),free=document.getElementById('free');
+  if(!q)return;
+  var cards=[].slice.call(document.querySelectorAll('.hc')),shelves=[].slice.call(document.querySelectorAll('.shelf')),found=document.getElementById('found'),none=document.getElementById('none'),shelf='all',onlyFree=false;
+  function apply(){
+    var s=q.value.trim().toLowerCase().replace(/ё/g,'е'),n=0;
+    cards.forEach(function(c){
+      var ok=(shelf==='all'||c.getAttribute('data-shelf')===shelf)&&(!onlyFree||c.getAttribute('data-free')==='1')&&(!s||c.getAttribute('data-s').indexOf(s)>-1);
+      c.hidden=!ok;if(ok)n++;
+    });
+    shelves.forEach(function(x){x.hidden=!x.querySelector('.hc:not([hidden])')});
+    none.style.display=n?'none':'block';
+    found.textContent=(s||shelf!=='all'||onlyFree)?'Найдено: '+n:'';
+  }
+  q.addEventListener('input',apply);
+  chips.forEach(function(c){c.addEventListener('click',function(){shelf=c.getAttribute('data-shelf');chips.forEach(function(x){x.setAttribute('aria-pressed',x===c?'true':'false')});apply();})});
+  free.addEventListener('click',function(){onlyFree=!onlyFree;free.setAttribute('aria-pressed',onlyFree?'true':'false');apply();});
+  document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus();}});
+  window.addEventListener('scroll',function(){bar.classList.toggle('stuck',bar.getBoundingClientRect().top<=0)},{passive:true});
+})();`;
+
+function tagsHtml(s, n) {
+  const t = (s.access || []).map((a) => (ACCESS[a] ? `<span class="tag ${a}">${ACCESS[a]}</span>` : '')).join('');
+  const c = n ? `<span class="tag cnt">${s.source === 'own' ? launches(n) : '↓&nbsp;' + n}</span>` : '';
+  return t + c;
+}
+
+function hubHtml(cat, counts) {
+  const sections = cat.shelves
+    .map((sh) => {
+      const items = cat.skills.filter((s) => s.shelf === sh.id).sort((a, b) => (b.source === 'own') - (a.source === 'own') || usesOf(b, counts) - usesOf(a, counts));
+      if (!items.length) return '';
+      const cards = items
+        .map((s) => {
+          const search = [s.title, s.name || s.id, s.tagline, sh.title, s.need || ''].join(' ').toLowerCase().replace(/ё/g, 'е');
+          return `<a class="hc" href="/v2/s/${esc(s.id)}" data-shelf="${esc(sh.id)}" data-free="${(s.access || []).includes('free') ? 1 : 0}" data-s="${esc(search)}">
+  <div class="cv" style="background:${tintV2(cat, s)}"><img src="${iconV2(cat, s)}" alt="" width="128" height="128" loading="lazy"></div>
+  <div class="b"><h3>${nb(s.title)}</h3><p>${nb(s.tagline || '')}</p><div class="tags">${tagsHtml(s, usesOf(s, counts))}</div></div>
+</a>`;
+        })
+        .join('\n');
+      return `<section class="shelf" id="${esc(sh.id)}"><h2>${nb(sh.title)}</h2><p class="hint">${nb(sh.hint || '')}</p><div class="hgrid">\n${cards}\n</div></section>`;
+    })
+    .join('\n');
+  const chips = cat.shelves
+    .map((sh) => `<button class="chip" type="button" data-shelf="${esc(sh.id)}" aria-pressed="false">${esc(sh.title)}<span class="n">${cat.skills.filter((s) => s.shelf === sh.id).length}</span></button>`)
+    .join('');
+  const body = `
+<section class="hub-hero">
+  <p class="eyebrow">FitStars AI Native</p>
+  <h1>Скиллхаб FitStars</h1>
+  <p class="lead">${nb('Все скиллы команды в одном месте. Найди нужный, посмотри, что для него нужно, и забери.')}</p>
+</section>
+<div class="bar">
+  <input class="search" id="q" type="search" placeholder="Найти скилл: презентация, Jira, цифры…" autocomplete="off" aria-label="Поиск по скиллам">
+  <div class="chips"><button class="chip" type="button" data-shelf="all" aria-pressed="true">Все<span class="n">${cat.skills.length}</span></button>${chips}<button class="chip sep" type="button" id="free" aria-pressed="false">Только без ключей</button></div>
+</div>
+<p class="found" id="found"></p>
+${sections}
+<div class="empty none" id="none">${nb('Ничего не нашлось. Попробуй другое слово или сбрось фильтры.')}</div>
+<section class="howto">
+  <h2>Как забрать скилл</h2>
+  <ol>
+    <li><b>По ссылке</b>${nb('Скиллы с кнопкой «Скопировать» работают сразу: вставь текст в новый чат Claude.')}</li>
+    <li><b>Из SkillHub</b>${nb('Включи NetBird, открой SkillHub, скачай архив и загрузи его в Claude.')}</li>
+    <li><b>Весь каталог сразу</b>${nb('В SkillHub есть коннектор: Claude сам берёт нужный скилл и получает новые версии.')}</li>
+  </ol>
+  <a class="btn" href="${esc(cat.skillhub)}">Открыть SkillHub</a>
+</section>`;
+  return page({
+    title: 'Скиллхаб FitStars',
+    description: 'Все скиллы команды FitStars для Claude в одном месте: полки, поиск и пометки доступа.',
+    url: ORIGIN + '/v2',
+    image: ORIGIN + '/assets/Cats/named/laptop.png',
+    body,
+    css: CSS2,
+    js: JS2,
+  });
+}
+
+function hubSkillHtml(cat, s, counts) {
+  if (s.source === 'own') return skillHtml(s, counts, '/v2').replace('</style>', CSS2 + '</style>');
+  const sh = shelfOf(cat, s);
+  const n = usesOf(s, counts);
+  const fromCourse = s.source === 'course';
+  const steps = fromCourse
+    ? ['Открой курс «Бюро раскрытий» и найди нужное дело', 'Скачай архив скилла со страницы дела', 'Загрузи архив в Claude: раздел плагинов или скиллов']
+    : ['Включи NetBird', `Открой SkillHub и найди ${s.name || s.id}`, 'Скачай архив и загрузи его в Claude, или подключи весь каталог коннектором'];
+  const facts = [
+    ['Полка', sh.title],
+    ['Что нужно', s.need],
+    ['Где лежит', fromCourse ? s.note || 'Курс «Бюро раскрытий»' : 'SkillHub'],
+    ['Скачиваний', n ? String(n) : ''],
+    ['Примечание', fromCourse ? '' : s.note],
+  ].filter((f) => f[1]);
+  const body = `
+<a class="back" href="/v2">← Все скиллы</a>
+<section class="detail">
+  <div class="cover" style="background:${tintV2(cat, s)}"><img src="${iconV2(cat, s, 512)}" alt="" width="512" height="512"></div>
+  <div>
+    <p class="eyebrow">${esc(sh.title || '')}</p>
+    <h1>${nb(s.title)}</h1>
+    <p class="mono">${esc(s.name || s.id)}</p>
+    <div class="tags">${tagsHtml(s, 0)}</div>
+    <p class="lead">${nb(s.tagline || '')}</p>
+    <h2>Как забрать</h2>
+    <ol>${steps.map((x) => `<li>${nb(x)}</li>`).join('')}</ol>
+    <p style="margin-top:20px"><a class="btn" href="${esc(fromCourse ? cat.course : cat.skillhub + '/search?q=' + encodeURIComponent(s.name || s.id))}">${fromCourse ? 'Открыть курс' : 'Открыть в SkillHub'}</a></p>
+    <h2>О скилле</h2>
+    <dl class="facts">${facts.map((f) => `<dt>${esc(f[0])}</dt><dd>${nb(f[1])}</dd>`).join('')}</dl>
+  </div>
+</section>`;
+  return page({ title: `${s.title} · Скиллхаб FitStars`, description: s.tagline || '', url: `${ORIGIN}/v2/s/${s.id}`, image: ORIGIN + iconV2(cat, s, 512), body, css: CSS2 });
+}
+
+function hubText(cat) {
+  const out = ['# Скиллхаб FitStars', '', `Каталог скиллов команды FitStars для Claude: ${cat.skills.length} ${plural(cat.skills.length, 'скилл', 'скилла', 'скиллов')}. Снимок от ${cat.snapshot}.`, ''];
+  for (const sh of cat.shelves) {
+    const items = cat.skills.filter((s) => s.shelf === sh.id);
+    if (!items.length) continue;
+    out.push(`## ${sh.title}`, '');
+    for (const s of items) {
+      const acc = (s.access || []).map((a) => ACCESS[a]).filter(Boolean).join(', ');
+      const where = s.source === 'own' ? linkOf(s) : s.source === 'course' ? 'курс «Бюро раскрытий»' : 'SkillHub';
+      out.push(`- **${s.title}** (${s.name || s.id}): ${s.tagline}${acc ? ` Доступ: ${acc}.` : ''}${s.need ? ` Нужно: ${s.need}.` : ''} Где взять: ${where}.`);
+    }
+    out.push('');
+  }
+  out.push(`SkillHub: ${cat.skillhub} (нужен NetBird). Скиллы со ссылкой работают сразу: ссылку вставляют в новый чат.`);
+  return out.join('\n');
 }
 
 // ---------- ответ ----------
@@ -430,6 +642,29 @@ module.exports = async (req, res) => {
     const f = await repoFile(path, true);
     if (!f.ok) return send(res, f.status, 'Такого файла нет.');
     return send(res, 200, f.body, type, 'public, max-age=86400, s-maxage=604800');
+  }
+
+
+  // Версия 2: единый каталог. Нейросеть получает его текстом.
+  const hubPage = path.match(/^v2(?:\/s\/([a-z0-9-]+))?$/);
+  if (hubPage) {
+    const cat = await getCatalogV2();
+    if (!cat) return send(res, 502, 'Каталог сейчас не открылся. Попробуй через минуту.');
+    const s = hubPage[1] && cat.skills.find((x) => x.id === hubPage[1]);
+    if (hubPage[1] && !s) return send(res, 404, 'Такого скилла нет.');
+    if (wantsHtml) {
+      let counts = {};
+      try {
+        counts = buildStats(await readHits(60000), await getCatalog()).files;
+      } catch (e) {
+        console.error('counts failed', String(e && e.message));
+      }
+      if (count && agent === 'browser') await logHit(s ? `@site/v2/${s.id}` : '@site/v2', agent);
+      return send(res, 200, s ? hubSkillHtml(cat, s, counts) : hubHtml(cat, counts), HTML);
+    }
+    if (!s) return send(res, 200, hubText(cat));
+    if (s.source !== 'own') return send(res, 200, `# ${s.title} (${s.name || s.id})\n\n${s.tagline}\n\n${s.need ? 'Нужно: ' + s.need + '.\n' : ''}Где взять: ${s.source === 'course' ? 'курс «Бюро раскрытий», ' + cat.course : 'SkillHub, ' + cat.skillhub + ' (нужен NetBird)'}.`);
+    path = s.path;
   }
 
   // Витрина. Нейросеть по тем же адресам получает текст: главную инструкцию или сам скилл.
