@@ -1,21 +1,16 @@
-// Сервис скиллов FitStars: отдаёт файлы из репозитория evgorlov/fitstars-ai
-// и записывает каждое обращение. Личных данных не хранит: только дата, файл и тип клиента.
+// Сервис скиллов FitStars: витрина, раздача файлов из репозитория evgorlov/fitstars-ai
+// и счётчик обращений. Личных данных не хранит: только дата, файл и тип клиента.
+// Карточки витрины и таблица статистики строятся из catalog.json в корне репозитория.
 const { put, list } = require('@vercel/blob');
+const fs = require('fs');
+const nodePath = require('path');
 
 const RAW = 'https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/';
+const ORIGIN = 'https://fitstars-skills.vercel.app';
+const LOCAL = process.env.LOCAL_REPO; // для локального просмотра
 
 // Короткие адреса-отметки: тот же файл, но считается отдельно.
-const ALIASES = {
-  'start/neyro-start/handoff': 'start/HANDOFF.md',
-};
-
-// Основные скиллы — для таблицы в статистике.
-const CATALOG = {
-  'start/neyro-start.md': 'Нейро-старт',
-  'start/HANDOFF.md': 'HANDOFF',
-  'design/deck.md': 'Презентация',
-  'crm/carrot-referee.md': 'Рефери Carrot quest',
-};
+const ALIASES = { 'start/neyro-start/handoff': 'start/HANDOFF.md' };
 
 // Глубина прохождения курса.
 const FUNNEL = [
@@ -27,6 +22,8 @@ const FUNNEL = [
 ];
 
 const NOT_PEOPLE = new Set(['preview', 'bot']);
+const TINTS = { pink: '#FFEEF8', lilac: '#F1EDFB', sky: '#EBF4FC', mint: '#EEF8ED', peach: '#FFF3EB', butter: '#FFF8E0' };
+const MIME = { webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2', json: 'application/json' };
 
 function agentOf(ua) {
   ua = String(ua || '');
@@ -44,6 +41,46 @@ function agentOf(ua) {
 function mskDay(ms) {
   return new Date(ms + 3 * 3600 * 1000).toISOString().slice(0, 10);
 }
+
+// ---------- файлы репозитория ----------
+
+async function repoFile(path, binary) {
+  if (LOCAL) {
+    try {
+      const b = fs.readFileSync(nodePath.join(LOCAL, path));
+      return { ok: true, status: 200, body: binary ? b : b.toString('utf8') };
+    } catch (e) {
+      return { ok: false, status: 404 };
+    }
+  }
+  let up;
+  try {
+    up = await fetch(RAW + path, { headers: { 'User-Agent': 'fitstars-skills' } });
+  } catch (e) {
+    return { ok: false, status: 502 };
+  }
+  if (!up.ok) return { ok: false, status: up.status === 404 ? 404 : 502 };
+  return { ok: true, status: 200, body: binary ? Buffer.from(await up.arrayBuffer()) : await up.text() };
+}
+
+let catalogCache = { at: 0, data: null };
+async function getCatalog() {
+  if (catalogCache.data && Date.now() - catalogCache.at < 60000) return catalogCache.data;
+  const f = await repoFile('catalog.json');
+  if (f.ok) {
+    try {
+      const data = JSON.parse(f.body);
+      data.skills = (data.skills || []).filter((s) => s && s.id && s.path && s.title);
+      catalogCache = { at: Date.now(), data };
+      return data;
+    } catch (e) {
+      console.error('catalog.json не разобран', String(e && e.message));
+    }
+  }
+  return catalogCache.data || { skills: [] };
+}
+
+// ---------- счётчик ----------
 
 let blobAccess = 'public';
 async function logHit(key, agent) {
@@ -64,7 +101,10 @@ async function logHit(key, agent) {
   }
 }
 
-async function readHits() {
+let hitsCache = { at: 0, rows: null };
+async function readHits(maxAgeMs) {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return [];
+  if (maxAgeMs && hitsCache.rows && Date.now() - hitsCache.at < maxAgeMs) return hitsCache.rows;
   const rows = [];
   let cursor;
   do {
@@ -76,17 +116,20 @@ async function readHits() {
     }
     cursor = page.hasMore ? page.cursor : undefined;
   } while (cursor);
+  hitsCache = { at: Date.now(), rows };
   return rows;
 }
 
-function buildStats(rows) {
+function buildStats(rows, catalog) {
   const today = mskDay(Date.now());
   const weekAgo = mskDay(Date.now() - 6 * 86400 * 1000);
-  const people = rows.filter((r) => !NOT_PEOPLE.has(r.agent));
+  const site = rows.filter((r) => r.key.startsWith('@site/'));
+  const fileRows = rows.filter((r) => !r.key.startsWith('@site/'));
+  const people = fileRows.filter((r) => !NOT_PEOPLE.has(r.agent));
   const files = {};
   const days = {};
   const agents = {};
-  for (const r of rows) agents[r.agent] = (agents[r.agent] || 0) + 1;
+  for (const r of fileRows) agents[r.agent] = (agents[r.agent] || 0) + 1;
   for (const r of people) {
     const f = (files[r.key] = files[r.key] || { total: 0, week: 0, today: 0 });
     f.total++;
@@ -103,8 +146,9 @@ function buildStats(rows) {
     updated: new Date().toISOString(),
     timezone: 'Europe/Moscow',
     total: people.length,
-    excluded: rows.length - people.length,
-    skills: Object.entries(CATALOG).map(([key, title]) => ({ key, title, ...(files[key] || { total: 0, week: 0, today: 0 }) })),
+    excluded: fileRows.length - people.length,
+    showcaseViews: site.length,
+    skills: catalog.skills.map((s) => ({ key: s.path, id: s.id, title: s.title, ...(files[s.path] || { total: 0, week: 0, today: 0 }) })),
     funnel,
     files,
     days,
@@ -116,7 +160,7 @@ function statsMarkdown(s) {
   const out = [];
   out.push('# Аналитика скиллов FitStars', '');
   out.push(`Обновлено: ${s.updated.replace('T', ' ').slice(0, 16)} UTC. Дни считаются по Москве.`);
-  out.push(`Всего обращений: ${s.total}. Не учтено превью в мессенджерах и роботов: ${s.excluded}.`, '');
+  out.push(`Всего обращений к скиллам: ${s.total}. Не учтено превью в мессенджерах и роботов: ${s.excluded}. Просмотров витрины: ${s.showcaseViews}.`, '');
   out.push('## Запуски по скиллам', '', '| Скилл | Всего | За 7 дней | Сегодня |', '|---|---|---|---|');
   for (const k of s.skills) out.push(`| ${k.title} | ${k.total} | ${k.week} | ${k.today} |`);
   out.push('', '## Глубина прохождения «Нейро-старта»', '', '| Этап | Обращений | Доля от открывших |', '|---|---|---|');
@@ -131,26 +175,244 @@ function statsMarkdown(s) {
   return out.join('\n');
 }
 
-function send(res, status, body, type) {
+// ---------- витрина ----------
+
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Короткие слова и числа не остаются в конце строки.
+const SHORT = 'а|и|в|к|с|у|о|на|по|из|за|от|до|не|ни|для|без|при|про|под|над|или|чем|что|как';
+const nb = (s) =>
+  esc(s)
+    .replace(new RegExp(`(^|[\\s(«])(${SHORT})\\s+`, 'gi'), '$1$2&nbsp;')
+    .replace(new RegExp(`(&nbsp;)(${SHORT})\\s+`, 'gi'), '$1$2&nbsp;')
+    .replace(/(\d)\s+(?=[а-яё₽%])/gi, '$1&nbsp;')
+    .replace(/\s+—/g, '&nbsp;—');
+
+function plural(n, one, few, many) {
+  const a = n % 10, b = n % 100;
+  if (a === 1 && b !== 11) return one;
+  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few;
+  return many;
+}
+const launches = (n) => `${n}&nbsp;${plural(n, 'запуск', 'запуска', 'запусков')}`;
+const linkOf = (s) => `${ORIGIN}/${s.path}`;
+const promptOf = (s) => String(s.prompt || '{link}').replace(/\{link\}/g, linkOf(s));
+const iconOf = (s, size) => `/assets/Icons/opt/${size || 256}/${encodeURIComponent(s.icon || 'Star')}_img.webp`;
+const tintOf = (s) => TINTS[s.tint] || TINTS.lilac;
+
+const CSS = `
+@font-face{font-family:'Gilroy';src:url('/assets/Fonts/Gilroy/Gilroy-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Gilroy';src:url('/assets/Fonts/Gilroy/Gilroy-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Gilroy';src:url('/assets/Fonts/Gilroy/Gilroy-Semibold.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Gilroy';src:url('/assets/Fonts/Gilroy/Gilroy-Bold.woff2') format('woff2');font-weight:700 800;font-display:swap}
+:root{color-scheme:light;--accent:#EF16B0;--green:#08C408;--green-press:#07AD07;--bg:#FFFFFF;--fg:#181D31;--fg-2:#414657;--fg-3:#7A8096;--fg-4:#A7AAB7;--line:#D3D5DA;--chip:#F3F3F6;--panel:#F7F7F9;
+--shadow:0 4px 15px 2px rgba(49,24,31,.06),0 1px 3px 1px rgba(49,24,31,.06);--r-xl:24px;--r-panel:40px;--r-pill:50px;--r-m:12px;
+--font:"Gilroy","SF Pro Display","Segoe UI",system-ui,sans-serif;--wrap:1200px}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 17px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+a{color:inherit}img{display:block;max-width:100%;height:auto}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 32px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:24px 0}
+header.top img{height:28px;width:auto}
+header.top a.txt{font-weight:600;font-size:15px;color:var(--fg-3);text-decoration:none}
+header.top a.txt:hover{color:var(--fg)}
+.eyebrow{font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 16px}
+.hero .eyebrow{color:var(--fg-3)}
+h1{font-weight:800;font-size:clamp(44px,6.2vw,80px);line-height:1.04;letter-spacing:-.02em;margin:0 0 24px}
+h2{font-weight:800;font-size:clamp(32px,3.8vw,50px);line-height:1.1;letter-spacing:-.01em;margin:0 0 32px}
+.lead{font-size:20px;line-height:1.5;color:var(--fg-2);margin:0 0 32px;max-width:560px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:58px;padding:0 32px;border:0;border-radius:var(--r-pill);background:var(--green);color:#fff;font:700 17px/1 var(--font);text-decoration:none;cursor:pointer;transition:background .15s}
+.btn:hover{background:var(--green-press)}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:32px;align-items:center;padding:40px 0 72px}
+.hero .cat{width:100%;max-width:420px;margin:0 auto}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 0 88px;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;background:var(--panel);border-radius:var(--r-xl);padding:28px;font-weight:600;font-size:18px;line-height:1.35}
+.steps li::before{content:counter(s);display:block;font-weight:800;font-size:15px;color:var(--fg-3);margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:24px;margin:0 0 96px}
+.card{display:flex;flex-direction:column;background:#fff;border-radius:var(--r-xl);box-shadow:var(--shadow);text-decoration:none;overflow:hidden;transition:transform .15s}
+.card:hover{transform:translateY(-4px)}
+.cover{display:flex;align-items:center;justify-content:center;aspect-ratio:16/10}
+.cover img{width:44%;max-width:150px}
+.card .body{padding:22px 24px 26px;display:flex;flex-direction:column;flex:1}
+.meta{font-weight:600;font-size:13px;color:var(--fg-3);margin:0 0 8px;display:flex;gap:8px;flex-wrap:wrap}
+.meta .area{color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.card h3{font-weight:800;font-size:24px;line-height:1.15;margin:0 0 8px}
+.card p{margin:0 0 18px;font-size:15px;line-height:1.45;color:var(--fg-2)}
+.card .more{margin-top:auto;font-weight:700;font-size:15px}
+footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--fg-3);font-size:14px;display:flex;gap:8px 24px;flex-wrap:wrap}
+footer a{color:var(--fg-3)}
+.back{display:inline-block;margin:8px 0 28px;font-weight:600;font-size:15px;color:var(--fg-3);text-decoration:none}
+.detail{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;padding-bottom:96px}
+.detail .cover{border-radius:var(--r-panel);aspect-ratio:1/1;position:sticky;top:24px}
+.detail .cover img{width:42%;max-width:none}
+.detail h1{font-size:clamp(40px,5vw,64px)}
+.detail h2{font-size:24px;margin:40px 0 16px}
+.detail p{color:var(--fg-2);margin:0 0 16px}
+.detail ol{margin:0;padding:0;list-style:none;counter-reset:d}
+.detail ol li{counter-increment:d;position:relative;padding:0 0 12px 44px;font-weight:500}
+.detail ol li::before{content:counter(d);position:absolute;left:0;top:-2px;width:30px;height:30px;border-radius:50%;background:var(--chip);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.copybox{background:var(--chip);border-radius:var(--r-xl);padding:24px;margin:8px 0 0}
+.copybox pre{margin:0 0 20px;font:500 15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;color:var(--fg)}
+.facts{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 20px;font-size:15px}
+.facts dt{color:var(--fg-3)}.facts dd{margin:0;font-weight:600}
+.txtlink{font-weight:600;font-size:15px;color:var(--fg-3)}
+.empty{background:var(--panel);border-radius:var(--r-xl);padding:40px;text-align:center;color:var(--fg-2);margin-bottom:96px}
+@media (max-width:860px){.hero{grid-template-columns:1fr;text-align:center;padding:16px 0 56px}.lead{margin-inline:auto}.hero .cat{max-width:260px;order:-1}.steps{grid-template-columns:1fr;margin-bottom:64px}.detail{grid-template-columns:1fr;gap:28px}.detail .cover{position:static;aspect-ratio:16/10}.detail .cover img{width:30%}}
+@media (max-width:600px){body{font-size:16px;line-height:1.45}.wrap{padding:0 16px}h1{font-size:min(40px,9vw);line-height:1.08}h2{font-size:28px;line-height:1.12;text-align:center}.lead{font-size:17px}.btn{width:100%}.steps li{text-align:center;padding:22px}.grid{grid-template-columns:1fr;gap:16px;margin-bottom:64px}.detail h1{font-size:36px}.facts{grid-template-columns:1fr;gap:2px 0}.facts dd{margin-bottom:10px}}
+`;
+
+const JS = `
+document.querySelectorAll('[data-copy]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=b.getAttribute('data-copy'),old=b.textContent;
+    function done(){b.textContent='Скопировано';setTimeout(function(){b.textContent=old},2000)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fallback)}else{fallback()}
+    function fallback(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}a.remove()}
+  });
+});`;
+
+function page({ title, description, url, image, body }) {
+  return `<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${esc(url)}">
+<meta property="og:image" content="${esc(image)}">
+<link rel="icon" href="/assets/Icons/opt/128/FitStar_Star_circle_img.webp">
+<style>${CSS}</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a href="/"><img src="/assets/Logo/fitstars-logo.svg" alt="FitStars" width="140" height="28"></a>
+  <a class="txt" href="/stats">Статистика</a>
+</header>
+${body}
+<footer>
+  <span>Скиллы FitStars AI Native</span>
+  <a href="/stats">Статистика использования</a>
+  <a href="https://github.com/evgorlov/fitstars-ai">Репозиторий</a>
+</footer>
+</div>
+<script>${JS}</script>
+</body>
+</html>`;
+}
+
+function indexHtml(catalog, counts) {
+  const cards = catalog.skills
+    .map((s) => {
+      const n = (counts[s.path] || {}).total || 0;
+      return `<a class="card" href="/s/${esc(s.id)}">
+  <div class="cover" style="background:${tintOf(s)}"><img src="${iconOf(s)}" alt="" width="256" height="256"></div>
+  <div class="body">
+    <div class="meta"><span class="area">${esc(s.area || '')}</span>${n ? `<span>${launches(n)}</span>` : ''}</div>
+    <h3>${nb(s.title)}</h3>
+    <p>${nb(s.tagline || '')}</p>
+    <span class="more">Открыть →</span>
+  </div>
+</a>`;
+    })
+    .join('\n');
+  const body = `
+<section class="hero">
+  <div>
+    <p class="eyebrow">FitStars AI Native</p>
+    <h1>Скиллы для&nbsp;работы с&nbsp;нейросетью</h1>
+    <p class="lead">${nb('Готовые инструкции для Claude. Скопируй ссылку, вставь в новый чат, и нейросеть работает по правилам FitStars.')}</p>
+    <a class="btn" href="#skills">Выбрать скилл</a>
+  </div>
+  <img class="cat" src="/assets/Cats/named/laptop.png" alt="Кот FitStars с ноутбуком" width="1024" height="1024">
+</section>
+<ol class="steps">
+  <li>${nb('Выбери скилл под свою задачу')}</li>
+  <li>${nb('Скопируй ссылку или готовый текст')}</li>
+  <li>${nb('Вставь в новый чат Claude')}</li>
+</ol>
+<section id="skills">
+  <h2>Все скиллы</h2>
+  ${catalog.skills.length ? `<div class="grid">\n${cards}\n</div>` : '<div class="empty">Каталог сейчас не открылся. Обнови страницу через минуту.</div>'}
+</section>`;
+  return page({
+    title: 'Скиллы FitStars AI Native',
+    description: 'Готовые инструкции для Claude: скопируй ссылку, вставь в новый чат, и нейросеть работает по правилам FitStars.',
+    url: ORIGIN + '/',
+    image: ORIGIN + '/assets/Cats/named/laptop.png',
+    body,
+  });
+}
+
+function skillHtml(s, counts) {
+  const n = (counts[s.path] || {}).total || 0;
+  const prompt = promptOf(s);
+  const onlyLink = prompt === linkOf(s);
+  const facts = [
+    ['Для кого', s.audience],
+    ['Что нужно', s.needs],
+    ['Владелец', s.owner],
+    ['Запусков', n ? String(n) : ''],
+  ].filter((f) => f[1]);
+  const body = `
+<a class="back" href="/">← Все скиллы</a>
+<section class="detail">
+  <div class="cover" style="background:${tintOf(s)}"><img src="${iconOf(s, 512)}" alt="" width="512" height="512"></div>
+  <div>
+    <p class="eyebrow">${esc(s.area || '')}</p>
+    <h1>${nb(s.title)}</h1>
+    <p class="lead">${nb(s.tagline || '')}</p>
+    <p>${nb(s.description || '')}</p>
+    ${Array.isArray(s.steps) && s.steps.length ? `<h2>Как начать</h2>\n<ol>${s.steps.map((x) => `<li>${nb(x)}</li>`).join('')}</ol>` : ''}
+    <div class="copybox">
+      <pre>${esc(prompt)}</pre>
+      <button class="btn" type="button" data-copy="${esc(prompt)}">${onlyLink ? 'Скопировать ссылку' : 'Скопировать текст'}</button>
+    </div>
+    <h2>О скилле</h2>
+    <dl class="facts">${facts.map((f) => `<dt>${esc(f[0])}</dt><dd>${nb(f[1])}</dd>`).join('')}</dl>
+    <p style="margin-top:28px"><a class="txtlink" href="/${esc(s.path)}?nolog=1">Посмотреть файл скилла</a></p>
+  </div>
+</section>`;
+  return page({
+    title: `${s.title} · Скиллы FitStars`,
+    description: s.tagline || s.description || '',
+    url: `${ORIGIN}/s/${s.id}`,
+    image: ORIGIN + iconOf(s, 512),
+    body,
+  });
+}
+
+// ---------- ответ ----------
+
+function send(res, status, body, type, cache) {
   res.statusCode = status;
   res.setHeader('Content-Type', type || 'text/plain; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-store, max-age=0');
+  res.setHeader('Cache-Control', cache || 'no-store, max-age=0');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Robots-Tag', 'noindex');
   res.end(body);
 }
+const HTML = 'text/html; charset=utf-8';
 
 module.exports = async (req, res) => {
   const q = req.query || {};
   let path = String(Array.isArray(q.path) ? q.path.join('/') : q.path || '').replace(/^\/+|\/+$/g, '');
+  const agent = agentOf(req.headers['user-agent']);
+  const wantsHtml = agent === 'browser' || agent === 'preview';
+  const count = req.method === 'GET' && q.nolog === undefined;
 
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Только чтение.');
   if (path === 'favicon.ico' || path === 'robots.txt') return send(res, 404, '');
+  if (path !== '' && (!/^[A-Za-z0-9._\-\/]+$/.test(path) || path.includes('..'))) return send(res, 400, 'Неверный адрес.');
 
   if (path === 'stats' || path === 'stats.md' || path === 'stats.json') {
     if (!process.env.BLOB_READ_WRITE_TOKEN) return send(res, 200, 'Хранилище счётчика ещё не подключено: обращения пока не записываются.');
     try {
-      const s = buildStats(await readHits());
+      const s = buildStats(await readHits(0), await getCatalog());
       if (path === 'stats.json') return send(res, 200, JSON.stringify(s, null, 2), 'application/json; charset=utf-8');
       return send(res, 200, statsMarkdown(s));
     } catch (e) {
@@ -159,14 +421,33 @@ module.exports = async (req, res) => {
     }
   }
 
-  if (path === '') path = 'README.md';
-  if (!/^[A-Za-z0-9._\-\/]+$/.test(path) || path.includes('..')) return send(res, 400, 'Неверный адрес.');
-
-  // Картинки и шрифты отдаёт GitHub напрямую, их не считаем.
+  // Картинки, шрифты и логотип из библиотеки бренда: отдаём как есть и не считаем.
   if (path.startsWith('assets/')) {
-    res.statusCode = 302;
-    res.setHeader('Location', RAW + path);
-    return res.end();
+    const ext = (path.match(/\.([A-Za-z0-9]+)$/) || [])[1];
+    const type = MIME[String(ext).toLowerCase()];
+    if (!type) return send(res, 404, 'Такого файла нет.');
+    const f = await repoFile(path, true);
+    if (!f.ok) return send(res, f.status, 'Такого файла нет.');
+    return send(res, 200, f.body, type, 'public, max-age=86400, s-maxage=604800');
+  }
+
+  // Витрина. Нейросеть по тем же адресам получает текст: главную инструкцию или сам скилл.
+  const skillPage = path.match(/^s\/([a-z0-9-]+)$/);
+  if (path === '' || skillPage) {
+    const catalog = await getCatalog();
+    const skill = skillPage && catalog.skills.find((s) => s.id === skillPage[1]);
+    if (skillPage && !skill) return send(res, 404, 'Такого скилла нет.');
+    if (wantsHtml) {
+      let counts = {};
+      try {
+        counts = buildStats(await readHits(60000), catalog).files;
+      } catch (e) {
+        console.error('counts failed', String(e && e.message));
+      }
+      if (count && agent === 'browser') await logHit(skill ? `@site/${skill.id}` : '@site/index', agent);
+      return send(res, 200, skill ? skillHtml(skill, counts) : indexHtml(catalog, counts), HTML);
+    }
+    path = skill ? skill.path : 'README.md';
   }
 
   let key = path;
@@ -177,15 +458,8 @@ module.exports = async (req, res) => {
   }
   if (!/\.(md|html|txt|json)$/.test(source)) return send(res, 404, 'Такого файла нет.');
 
-  let up;
-  try {
-    up = await fetch(RAW + source, { headers: { 'User-Agent': 'fitstars-skills' } });
-  } catch (e) {
-    return send(res, 502, 'GitHub не ответил. Попробуй ещё раз через минуту.');
-  }
-  if (!up.ok) return send(res, up.status === 404 ? 404 : 502, up.status === 404 ? 'Такого файла нет.' : 'GitHub не ответил. Попробуй ещё раз через минуту.');
-  const text = await up.text();
-
-  if (req.method === 'GET' && q.nolog === undefined) await logHit(key, agentOf(req.headers['user-agent']));
-  return send(res, 200, text);
+  const f = await repoFile(source);
+  if (!f.ok) return send(res, f.status, f.status === 404 ? 'Такого файла нет.' : 'GitHub не ответил. Попробуй ещё раз через минуту.');
+  if (count) await logHit(key, agent);
+  return send(res, 200, f.body);
 };
