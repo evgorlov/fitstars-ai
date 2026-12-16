@@ -1,7 +1,7 @@
 # HANDOFF.md — память проекта
 
 > Версия от 17.12.2026. Оригинал и свежая версия:
-> https://github.com/evgorlov/fitstars-ai/blob/main/start/HANDOFF.md
+> https://fitstars-skills.vercel.app/start/HANDOFF.md
 
 ## Зачем это тебе
 

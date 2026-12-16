@@ -2,9 +2,9 @@
 
 > Скилл FitStars для всех, кто запускает поп-апы, письма, пуши и цепочки в Carrot quest через Claude с MCP Carrot quest.
 > Как пользоваться: в начале чата дай Claude ссылку на этот файл —
-> `https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/crm/carrot-referee.md` — и дальше работай как обычно.
+> `https://fitstars-skills.vercel.app/crm/carrot-referee.md` — и дальше работай как обычно.
 > Перед любым запуском Claude сам проверит настройки и пересечения и скажет вердикт.
-> Справочник конкурентов (снимок): `https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/crm/carrot-referee/competitors.md`.
+> Справочник конкурентов (снимок): `https://fitstars-skills.vercel.app/crm/carrot-referee/competitors.md`.
 > Владелец: Женя Орлов. Правила — модель 1.1 от 14.12.2026.
 
 

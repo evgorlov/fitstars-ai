@@ -163,7 +163,7 @@ description: Собрать презентацию FitStars в фирменно�
 **Не собирай файл с нуля.** Возьми готовую рамку и заполняй её — это не рекомендация,
 а то, по чему деку потом проверяют:
 
-https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/deck-skeleton.html
+https://fitstars-skills.vercel.app/design/deck-skeleton.html
 
 Внутри: холст и поля, шапка, пустое тело, футер с логотипом, контур звезды, подключение
 Gilroy, печатный слой, мобильная перевёрстка, навигация. Два слайда — обложка и рамка
