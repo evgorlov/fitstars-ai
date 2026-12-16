@@ -1,0 +1,7 @@
+{
+  "name": "fitstars-skills",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Раздаёт скиллы FitStars из GitHub и считает обращения",
+  "dependencies": { "@vercel/blob": "^1.0.0" }
+}
