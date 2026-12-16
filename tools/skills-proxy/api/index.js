@@ -459,6 +459,21 @@ const CSS2 = `
 .detail .tags{margin:0 0 20px}
 .detail .tag{font-size:13px;padding:7px 12px}
 .detail .mono{font:500 14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--fg-3);margin:-12px 0 20px}
+.detail .desc{font-size:17px;line-height:1.55}
+.detail h2{text-align:left}
+.say{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.say li{background:var(--chip);border-radius:20px;padding:9px 16px;font-weight:500;font-size:15px;line-height:1.3}
+.pre{margin:0 0 14px;padding:14px 18px;border-radius:16px;background:var(--t-butter);font-size:15px;line-height:1.45;color:var(--fg)}
+.ways{display:grid;gap:12px}
+.way{background:var(--panel);border-radius:var(--r-xl);padding:22px 24px 24px}
+.way h3{margin:0 0 4px;font:700 18px/1.25 var(--font)}
+.way .sub{margin:0 0 14px;font-size:14px;color:var(--fg-3)}
+.way ol{margin-bottom:6px}
+.way ol li::before{background:#fff}
+.way p.t{margin:0;font-size:15px;line-height:1.5;color:var(--fg-2)}
+.cmd{margin:0 0 12px;padding:12px 16px;border-radius:var(--r-m);background:#fff;font:500 14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;white-space:nowrap}
+.btn.ghost{height:46px;padding:0 22px;background:#fff;color:var(--fg);border:1.5px solid var(--line);font-size:15px}
+.btn.ghost:hover{background:#fff;border-color:var(--fg)}
 [hidden]{display:none!important}
 @media (max-width:1100px){.hgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:860px){.hgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.howto ol{grid-template-columns:1fr}.hub-hero{text-align:left}}
@@ -488,7 +503,7 @@ const JS2 = `
 })();`;
 
 function tagsHtml(s, n) {
-  const t = (s.access || []).map((a) => (ACCESS[a] ? `<span class="tag ${a}">${ACCESS[a]}</span>` : '')).join('');
+  const t = (s.access || []).map((a) => (ACCESS[a] ? `<span class="tag ${a}">${a === 'free' && s.source === 'own' ? 'Сразу по ссылке' : ACCESS[a]}</span>` : '')).join('');
   const c = n ? `<span class="tag cnt">${s.source === 'own' ? launches(n) : '↓&nbsp;' + n}</span>` : '';
   return t + c;
 }
@@ -551,16 +566,44 @@ function hubSkillHtml(cat, s, counts) {
   const sh = shelfOf(cat, s);
   const n = usesOf(s, counts);
   const fromCourse = s.source === 'course';
-  const steps = fromCourse
-    ? ['Открой курс «Бюро раскрытий» и найди нужное дело', 'Скачай архив скилла со страницы дела', 'Загрузи архив в Claude: раздел плагинов или скиллов']
-    : ['Включи NetBird', `Открой SkillHub и найди ${s.name || s.id}`, 'Скачай архив и загрузи его в Claude, или подключи весь каталог коннектором'];
+  const name = s.name || s.id;
+  const hubUrl = `${cat.skillhub}/space/${encodeURIComponent(s.ns || 'global')}/${encodeURIComponent(name)}`;
+  const cmd = `fsk add @${s.ns || 'global'}/${name}`;
   const facts = [
     ['Полка', sh.title],
     ['Что нужно', s.need],
+    ['Где работает', s.where],
     ['Где лежит', fromCourse ? s.note || 'Курс «Бюро раскрытий»' : 'SkillHub'],
     ['Скачиваний', n ? String(n) : ''],
     ['Примечание', fromCourse ? '' : s.note],
   ].filter((f) => f[1]);
+  const install = fromCourse
+    ? `<p class="pre">${nb('Скилл лежит на странице закрытого курса: нужен вход по FitStars ID.')}</p>
+<div class="ways"><div class="way">
+  <h3>Из курса «Бюро раскрытий»</h3>
+  <p class="sub">${nb(s.note || '')}</p>
+  <ol><li>${nb('Открой курс и войди по FitStars ID')}</li><li>${nb('На странице дела скачай архив скилла')}</li><li>${nb('В Claude открой настройки, раздел со скиллами, и загрузи архив как есть, без распаковки')}</li></ol>
+  <p style="margin:16px 0 0"><a class="btn" href="${esc(cat.course)}">Открыть курс</a></p>
+</div></div>`
+    : `<p class="pre">${nb('SkillHub открывается только через NetBird, корпоративный VPN. Включи его перед установкой.')}</p>
+<div class="ways">
+<div class="way">
+  <h3>В приложении Claude</h3>
+  <p class="sub">${nb('Подойдёт большинству')}</p>
+  <ol><li>${nb('Открой страницу скилла в SkillHub')}</li><li>${nb('Нажми «Скачать»: сохранится архив')}</li><li>${nb('В Claude открой Settings → Capabilities → Skills и загрузи архив как есть, без распаковки')}</li></ol>
+  <p style="margin:16px 0 0"><a class="btn" href="${esc(hubUrl)}">Открыть скилл в SkillHub</a></p>
+</div>
+<div class="way">
+  <h3>В Claude Code</h3>
+  <p class="sub">${nb('Если работаешь в терминале')}</p>
+  <div class="cmd">${esc(cmd)}</div>
+  <button class="btn ghost" type="button" data-copy="${esc(cmd)}">Скопировать команду</button>
+</div>
+<div class="way">
+  <h3>Все скиллы сразу</h3>
+  <p class="t">${nb('SkillHub можно один раз подключить к Claude коннектором. Тогда ничего скачивать не нужно: Claude сам берёт нужный скилл под задачу и получает новые версии. Как подключить, написано на главной SkillHub.')}</p>
+</div>
+</div>`;
   const body = `
 <a class="back" href="/v2">← Все скиллы</a>
 <section class="detail">
@@ -568,12 +611,13 @@ function hubSkillHtml(cat, s, counts) {
   <div>
     <p class="eyebrow">${esc(sh.title || '')}</p>
     <h1>${nb(s.title)}</h1>
-    <p class="mono">${esc(s.name || s.id)}</p>
+    <p class="mono">${esc(name)}</p>
     <div class="tags">${tagsHtml(s, 0)}</div>
     <p class="lead">${nb(s.tagline || '')}</p>
-    <h2>Как забрать</h2>
-    <ol>${steps.map((x) => `<li>${nb(x)}</li>`).join('')}</ol>
-    <p style="margin-top:20px"><a class="btn" href="${esc(fromCourse ? cat.course : cat.skillhub + '/search?q=' + encodeURIComponent(s.name || s.id))}">${fromCourse ? 'Открыть курс' : 'Открыть в SkillHub'}</a></p>
+    ${s.desc ? `<p class="desc">${nb(s.desc)}</p>` : ''}
+    ${Array.isArray(s.say) && s.say.length ? `<h2>Что сказать Claude</h2>\n<ul class="say">${s.say.map((x) => `<li>${nb(x)}</li>`).join('')}</ul>` : ''}
+    <h2>Как установить</h2>
+    ${install}
     <h2>О скилле</h2>
     <dl class="facts">${facts.map((f) => `<dt>${esc(f[0])}</dt><dd>${nb(f[1])}</dd>`).join('')}</dl>
   </div>
@@ -590,7 +634,7 @@ function hubText(cat) {
     for (const s of items) {
       const acc = (s.access || []).map((a) => ACCESS[a]).filter(Boolean).join(', ');
       const where = s.source === 'own' ? linkOf(s) : s.source === 'course' ? 'курс «Бюро раскрытий»' : 'SkillHub';
-      out.push(`- **${s.title}** (${s.name || s.id}): ${s.tagline}${acc ? ` Доступ: ${acc}.` : ''}${s.need ? ` Нужно: ${s.need}.` : ''} Где взять: ${where}.`);
+      out.push(`- **${s.title}** (${s.name || s.id}): ${s.tagline}${s.desc ? ' ' + s.desc : ''}${acc ? ` Доступ: ${acc}.` : ''}${s.need ? ` Нужно: ${s.need}.` : ''} Где взять: ${where}.`);
     }
     out.push('');
   }
