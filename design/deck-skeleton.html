@@ -46,6 +46,17 @@ body.scroll .holder{display:block;margin:0 auto 10px}
 .slide{position:absolute;top:0;left:0;width:1920px;height:1080px;transform-origin:top left;
        background:var(--bg);overflow:hidden;display:flex;flex-direction:column;padding:90px 120px 70px}
 
+/* Свечение для режима «glow + белые карточки» (§6). Три пастельных пятна
+   по углам и белая подложка. Градиентами, а не картинкой: файлы свечений
+   в библиотеке есть (`assets/Backgrounds/`), но ссылка на внешний файл — ещё одна
+   точка отказа, а градиент работает всегда. Цвета — только пастели палитры.
+   Ставится на сам слайд: <section class="slide glow">. */
+.slide.glow{background:
+  radial-gradient(900px 620px at 92% 8%, var(--c-pink) 0%, rgba(255,241,250,0) 70%),
+  radial-gradient(820px 600px at 4% 96%, var(--c-sky) 0%, rgba(236,246,255,0) 70%),
+  radial-gradient(700px 500px at 60% 100%, var(--c-peach) 0%, rgba(255,243,235,0) 70%),
+  #fff}
+
 .hd{flex:none;width:1520px;height:230px}   /* зона шапки 90…320: тело стартует на 320 */
 .kick{display:inline-flex;align-items:center;gap:13px;font-size:20px;font-weight:700;color:var(--pink);text-transform:uppercase;letter-spacing:.11em;line-height:30px}
 .kick::before{content:"";width:26px;height:3px;background:var(--pink);border-radius:3px}
@@ -364,6 +375,53 @@ body.scroll [style*="min-height:560px"],body.scroll [style*="min-height:480px"]{
   font-size:12px;font-weight:600;letter-spacing:.02em;text-align:center;padding:10px 14px}
 
 
+/* ═══ ШАБЛОНЫ · берутся, только если подходит жанр ══════════════════════
+   Ниже — не законы. Это готовые блоки под конкретные типы дек. Если твоя
+   дека про другое, ты их просто не используешь, и это нормально.
+   ──────────────────────────────────────────────────────────────────── */
+
+/* ИМИТАЦИЯ ПОСТА — .post
+   ЖАНР: деки про канал, соцсети, комьюнити, работу с блогерами.
+   В деках про стратегию, отчёт, продукт или программу не нужна.
+   Когда реального скрина нет или он не лезет в ряд. Главное здесь —
+   .body с обрезкой по числу строк: посты разной длины дают карточки
+   одинаковой высоты, и ряд не разъезжается.
+   --tg-ink переопредели, если имитируешь не Telegram. */
+.post{background:#fff;border-radius:var(--r-inner);border:1.5px solid var(--line);
+  padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px}
+.post .top{display:flex;align-items:center;gap:12px}
+.post .av{width:40px;height:40px;border-radius:50%;flex:none;display:flex;
+  align-items:center;justify-content:center;background:linear-gradient(150deg,#FF8FC4,#FFD3AC)}
+.post .av svg{width:22px;height:21px}
+.post .av svg path{fill:#fff}
+.post .nm{font-size:18px;font-weight:700;color:var(--navy);line-height:1.15}
+.post .dt{font-size:15px;font-weight:500;color:var(--mut);line-height:1.2}
+.post .frame{position:relative;border-radius:14px;overflow:hidden;background:var(--c-chart);
+  aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
+.post .frame.r43{aspect-ratio:4/3} .post .frame.r11{aspect-ratio:1/1}
+.post .frame.r45{aspect-ratio:4/5} .post .frame.r916{aspect-ratio:9/16}
+.post .frame>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.post .frame .phl{font-size:16px;font-weight:600;color:var(--mut);text-align:center;
+  padding:0 20px;line-height:1.35}
+.post .frame .play{width:64px;height:64px;border-radius:50%;background:rgba(24,29,49,.55);
+  display:flex;align-items:center;justify-content:center}
+.post .frame .play::after{content:"";border-left:20px solid #fff;
+  border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:5px}
+.post .frame .dur{position:absolute;left:10px;top:10px;background:rgba(24,29,49,.55);
+  color:#fff;font-size:14px;font-weight:600;border-radius:8px;padding:3px 8px}
+.post .body{font-size:18px;line-height:1.38;font-weight:500;color:var(--navy);
+  display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.post .body.l3{-webkit-line-clamp:3} .post .body.l4{-webkit-line-clamp:4}
+.post .body.l5{-webkit-line-clamp:5} .post .body.l7{-webkit-line-clamp:7}
+.post .body.l9{-webkit-line-clamp:9}
+.post .react{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto}
+/* Пост растягивается на всю карточку — тогда реакции всех карточек ряда
+   встают на одну линию. Без этого ряд выглядит лесенкой. */
+.card>.post{flex:1 1 auto}
+.post .react span{background:var(--c-sky);color:var(--tg-ink,#2481CC);border-radius:999px;
+  padding:5px 10px;font-size:15px;font-weight:700;line-height:1}
+.post .react .views{margin-left:auto;background:none;color:var(--mut);font-weight:600;padding:5px 0}
+
 /* ═══ РЯДЫ КАРТОЧЕК · лестницы зашиты в CSS ═════════════════════════════
    Зазор, паддинг, кегль заголовка и размер плашки иконки зависят от числа
    карточек в ряду. Раньше это были правила в тексте — их забывали.
@@ -400,50 +458,11 @@ body.scroll [style*="min-height:560px"],body.scroll [style*="min-height:480px"]{
 .chips{display:flex;flex-wrap:wrap;gap:12px}
 .chip.hl{background:#fff;color:var(--navy)}
 
-/* ═══ ПРИЁМЫ КОМПОЗИЦИИ ═════════════════════════════════════════════════
-   Три блока, снятых с деки, которую отдел дизайна принял как эталон.
-   Это не украшения: каждый решает задачу, на которой композиция обычно
-   разваливается. Разметка и когда что брать — в скилле, раздел «Приёмы».
+/* ═══ ЗАКОНЫ КОМПОЗИЦИИ · работают на любой деке ════════════════════════
+   Блоки, снятые с деки, которую отдел дизайна принял как эталон. Они про
+   композицию вообще, а не про тему: собрать разнородное, держать правый
+   край, выровнять числа. Разметка — в скилле, раздел «Приёмы».
    ──────────────────────────────────────────────────────────────────── */
-
-/* 1 · ИМИТАЦИЯ ПОСТА — .post
-   Когда реального скрина нет или он не лезет в ряд. Главное здесь —
-   .body с обрезкой по числу строк: посты разной длины дают карточки
-   одинаковой высоты, и ряд не разъезжается. */
-.post{background:#fff;border-radius:var(--r-inner);border:1.5px solid var(--line);
-  padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px}
-.post .top{display:flex;align-items:center;gap:12px}
-.post .av{width:40px;height:40px;border-radius:50%;flex:none;display:flex;
-  align-items:center;justify-content:center;background:linear-gradient(150deg,#FF8FC4,#FFD3AC)}
-.post .av svg{width:22px;height:21px}
-.post .av svg path{fill:#fff}
-.post .nm{font-size:18px;font-weight:700;color:var(--navy);line-height:1.15}
-.post .dt{font-size:15px;font-weight:500;color:var(--mut);line-height:1.2}
-.post .frame{position:relative;border-radius:14px;overflow:hidden;background:var(--c-chart);
-  aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
-.post .frame.r43{aspect-ratio:4/3} .post .frame.r11{aspect-ratio:1/1}
-.post .frame.r45{aspect-ratio:4/5} .post .frame.r916{aspect-ratio:9/16}
-.post .frame>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.post .frame .phl{font-size:16px;font-weight:600;color:var(--mut);text-align:center;
-  padding:0 20px;line-height:1.35}
-.post .frame .play{width:64px;height:64px;border-radius:50%;background:rgba(24,29,49,.55);
-  display:flex;align-items:center;justify-content:center}
-.post .frame .play::after{content:"";border-left:20px solid #fff;
-  border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:5px}
-.post .frame .dur{position:absolute;left:10px;top:10px;background:rgba(24,29,49,.55);
-  color:#fff;font-size:14px;font-weight:600;border-radius:8px;padding:3px 8px}
-.post .body{font-size:18px;line-height:1.38;font-weight:500;color:var(--navy);
-  display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
-.post .body.l3{-webkit-line-clamp:3} .post .body.l4{-webkit-line-clamp:4}
-.post .body.l5{-webkit-line-clamp:5} .post .body.l7{-webkit-line-clamp:7}
-.post .body.l9{-webkit-line-clamp:9}
-.post .react{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto}
-/* Пост растягивается на всю карточку — тогда реакции всех карточек ряда
-   встают на одну линию. Без этого ряд выглядит лесенкой. */
-.card>.post{flex:1 1 auto}
-.post .react span{background:var(--c-sky);color:#2481CC;border-radius:999px;
-  padding:5px 10px;font-size:15px;font-weight:700;line-height:1}
-.post .react .views{margin-left:auto;background:none;color:var(--mut);font-weight:600;padding:5px 0}
 
 /* 2 · БОКС С КАДРАМИ — .mediabox
    Когда материал разнородный по пропорциям. Подложка собирает его в один
@@ -470,6 +489,11 @@ body.scroll [style*="min-height:560px"],body.scroll [style*="min-height:480px"]{
 .split.w760{grid-template-columns:1fr 760px}
 .split.w540{grid-template-columns:1fr 540px}
 .split.half{grid-template-columns:1fr 1fr}
+/* Герой не переносится (nowrap) — иначе число рвётся на две строки и перестаёт
+   быть числом. Зато молча вылезает за колонку, поэтому бюджет считаем заранее.
+   Левая колонка: w980 — 644px, w760 — 864, w540 — 1084, half — 812.
+   Gilroy 150/−5: цифра ≈ 78px → «104 474» 469px, «10 104 474» 644px (ровно край w980).
+   Буквы шире: «400+ тыс.» уже 645px. Длиннее — w760 или кегель 110–120. */
 .split .hero{font-size:150px;line-height:.95;font-weight:700;letter-spacing:-5px;
   color:var(--pink);white-space:nowrap}
 .split .hero.navy{color:var(--navy)}
