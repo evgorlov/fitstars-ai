@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Проверка лендинга FitStars · правила landing-2026-12-28-b-beta
+"""Проверка лендинга FitStars · правила landing-2026-12-28-c-beta
 
 Запуск:
     python3 check.py index.html                 # проверка разметки и текстов
