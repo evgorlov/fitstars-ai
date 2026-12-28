@@ -1,0 +1,736 @@
+<!doctype html>
+<!-- скелет лендинга FitStars · правила: landing-2026-12-28-beta · эталон: fitstars.ru/page/zdorovie
+     ВСЕ ТЕКСТЫ, ЦИФРЫ И ЦЕНЫ НИЖЕ — ПРИМЕР с эталона на 20.10.2026. В свою страницу не переносить:
+     факты только из брифа или с fitstars.ru на сегодня. Фото в design/landing/img/ — кадры эталона:
+     можно брать для лендингов подписки FitStars, для других продуктов — свои по брифу. -->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FitStars — 5 300 домашних тренировок на ТВ и телефоне. −65% на все тарифы</title>
+<meta name="description" content="Тренируйся дома с FitStars: 5 300 видеотренировок, 361 программа, 74 тренера — на Smart TV, телефоне и ноутбуке. Скидка 65% на все тарифы и подарки за тренировки.">
+<meta property="og:title" content="FitStars — тренируйся дома. Живи в удовольствие.">
+<meta property="og:description" content="5 300 видеотренировок, 361 программа, 74 тренера. Smart TV, телефон, ноутбук. −65% на все тарифы.">
+<meta property="og:image" content="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/hero6.webp">
+<link rel="preload" href="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/assets/Fonts/Gilroy/Gilroy-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* ── ДИЗАЙН-СЛОЙ. Токены и компоненты не правятся по месту; точечная подгонка — только через var(--…) ── */
+/* Layout: typographic, Apple-like stack — white page, one thesis per screen, large photo, soft neutral panels; colour only as a light tint, navy only as text; premium wears its own lilac→peach gradient */
+@font-face{font-family:"Gilroy";src:url(https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/assets/Fonts/Gilroy/Gilroy-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Gilroy";src:url(https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/assets/Fonts/Gilroy/Gilroy-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Gilroy";src:url(https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/assets/Fonts/Gilroy/Gilroy-Semibold.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Gilroy";src:url(https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/assets/Fonts/Gilroy/Gilroy-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Gilroy";src:url(https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/assets/Fonts/Gilroy/Gilroy-Extrabold.woff2) format("woff2");font-weight:800;font-display:swap}
+
+:root{
+  color-scheme:light; /* тёмная тема ОС не применяется; ручной режим — data-theme="dark" */
+  --show-light:block; --show-dark:none; --img-pill:transparent; --press-filter:none;
+  /* DS tokens · FitStars web v3 */
+  --accent:#EF16B0;            /* general/accent-color — текстовый акцент, бейджи */
+  --green:#08C408;             /* surface/button/btn-primary — все CTA */
+  --green-press:#07AD07;
+  --bg:#FFFFFF;                /* general/sur-primary */
+  --fg:#181D31;                /* general/txt-primary (navy только как текст) */
+  --fg-2:#414657;              /* text/txt-secondary */
+  --fg-3:#7A8096;              /* text/txt-tertiary */
+  --fg-4:#A7AAB7;              /* text/txt-passive */
+  --line:#D3D5DA;              /* general/bord-primary */
+  --chip:#F3F3F6;              /* surface/button/btn-chip */
+  --panel:#F7F7F9;             /* мягкая нейтральная подложка */
+  --warm:#FEF6EB;              /* surface/sur-solid-warm */
+  --on-accent:#FFFFFF;
+  /* пастели бренда — только как лёгкий tint (смешаны с белым) */
+  --t-pink:#FFEEF8; --t-lilac:#F1EDFB; --t-sky:#EBF4FC; --t-mint:#EEF8ED; --t-peach:#FFF3EB; --t-butter:#FFF8E0;
+  --p-pink:#FFD0EF; --p-lilac:#CBC1F0; --p-sky:#B0D8F6; --p-mint:#BCE8B9; --p-butter:#FFE796;
+  /* Премиум — своя айдентика (Figma 💗 Products) */
+  --prem-a:rgba(206,138,255,.25); --prem-b:rgba(255,202,132,.25); --prem-card:#ECE6FE; --prem-g1:#CE8AFF; --prem-g2:#FFCA84;
+  --shadow:0 4px 15px 2px rgba(49,24,31,.06), 0 1px 3px 1px rgba(49,24,31,.06); /* shadow-elevation-2 */
+  --r-xl:24px; --r-panel:40px; --r-pill:50px; --r-m:12px;
+  --font:"Gilroy","SF Pro Display","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  --wrap:1200px;
+}
+:root[data-theme="dark"]{
+  --bg:#121625; --fg:#F8F8F8; --fg-2:#C7CBDA; --fg-3:#9DA3B8; --fg-4:#6C7187; --line:#53596D; --chip:#1F2438; --panel:#181D31; --warm:#2A2317;
+  --t-pink:#2C1F2A; --t-lilac:#262338; --t-sky:#1E2A38; --t-mint:#1F2E22; --t-peach:#2E2520; --t-butter:#2E2B1C;
+  --prem-a:rgba(206,138,255,.16); --prem-b:rgba(255,202,132,.12); --prem-card:#2A2640;
+  --shadow:0 20px 40px rgba(0,0,0,.35); --show-light:none; --show-dark:block; --img-pill:#FFFFFF; --press-filter:brightness(0) invert(1); color-scheme:dark }
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:18px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--t-butter)}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.05;letter-spacing:-.015em}
+h1{font-size:clamp(44px,7vw,92px);font-weight:800}
+h2{font-size:clamp(34px,5vw,64px);font-weight:800}
+h3{font-size:clamp(20px,2vw,24px);font-weight:700;line-height:1.2}
+p{margin:0}
+.lead{font-size:clamp(18px,1.7vw,24px);color:var(--fg-2);max-width:32em;line-height:1.4}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;letter-spacing:0;color:var(--fg-3)} /* подпись-метка, не розовый капс: капс-предзаголовки дизайнеры FitStars не используют */
+.wrap{max-width:var(--wrap);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+section{padding-block:clamp(64px,9vw,140px)}
+.center{text-align:center}
+.center .lead{margin-inline:auto}
+.stack{display:grid;gap:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 30px;border-radius:var(--r-pill);font:inherit;font-weight:700;font-size:17px;letter-spacing:.01em;border:0;cursor:pointer;transition:transform .15s ease,background .15s ease,box-shadow .15s}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible{outline:3px solid var(--p-sky);outline-offset:3px}
+.btn-primary{background:var(--green);color:var(--on-accent);box-shadow:0 10px 30px rgba(8,196,8,.22)}
+.btn-primary:hover{background:var(--green-press)}
+.btn-prem{background:linear-gradient(90deg,var(--prem-g1),var(--prem-g2));color:#FFFFFF;box-shadow:0 10px 30px rgba(206,138,255,.35)}
+.btn-prem:hover{filter:brightness(1.04)}
+.btn-ghost{background:transparent;color:var(--fg);border:1.5px solid var(--line)}
+.btn-ghost:hover{background:var(--chip)}
+.btn-s{height:44px;padding:0 20px;font-size:15px}
+.link{font-weight:600;color:var(--fg);border-bottom:1.5px solid var(--line);padding-bottom:2px}
+.link:hover{border-color:var(--fg)}
+.chip{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:var(--r-pill);background:var(--bg);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--fg);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.mono{font-variant-numeric:tabular-nums}
+.reveal.in{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.reveal.in,.h-in,.marquee-track,.zoom img{animation:none!important}html{scroll-behavior:auto}}
+
+/* promo bar */
+.promo{background:var(--t-butter);color:var(--fg);font-size:15px;font-weight:600}
+.promo .wrap{display:flex;align-items:center;justify-content:center;gap:10px 14px;flex-wrap:wrap;padding-block:11px;text-align:center}
+@media (max-width:560px){.promo .wrap{flex-direction:column;gap:8px;padding-block:12px}.promo .t{font-size:14px}}
+.promo b{color:var(--accent)}
+.promo .t{display:inline-flex;gap:6px;align-items:center;background:var(--bg);border-radius:var(--r-pill);padding:4px 12px;box-shadow:var(--shadow)}
+.promo .t span{min-width:2ch;text-align:center}
+
+/* header */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid color-mix(in srgb,var(--line) 45%,transparent)}
+header .wrap{display:flex;align-items:center;gap:28px;height:68px}
+.logo{display:flex;align-items:center;height:30px}
+.logo img{height:30px;width:auto}
+nav{display:flex;gap:26px;font-weight:600;font-size:15px;color:var(--fg-2);margin-left:8px}
+nav a:hover{color:var(--fg)}
+.hdr-cta{margin-left:auto;display:flex;gap:14px;align-items:center}
+.hdr-login{font-weight:600;font-size:15px;color:var(--fg-2)}
+@media (max-width:860px){nav{display:none}.hdr-login{display:none}.hdr-cta .btn{white-space:nowrap;font-size:14px;padding:0 16px;height:40px}}
+
+/* hero — typographic, centred, photo below */
+.hero{padding-block:clamp(56px,8vw,112px) 0;text-align:center}
+.hero .wrap{display:grid;gap:28px;justify-items:center}
+.hero-logo img{height:36px;width:auto}
+.only-light{display:var(--show-light)}.only-dark{display:var(--show-dark)}
+.stores img{background:var(--img-pill);border-radius:10px}
+.press img{filter:var(--press-filter)}
+.premium .crown{background:var(--img-pill);border-radius:32px}
+.hero .eyebrow{margin-top:-6px;color:var(--fg-3)}
+.hero h1{max-width:12em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .lead{max-width:38em}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center}
+.hero-note{font-size:14px;color:var(--fg-3)}
+.h-in{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.h-in:nth-child(2){animation-delay:.06s}.h-in:nth-child(3){animation-delay:.12s}.h-in:nth-child(4){animation-delay:.18s}.h-in:nth-child(5){animation-delay:.24s}.h-in:nth-child(6){animation-delay:.3s}
+.hero-visual{position:relative;width:100%;max-width:1100px;margin-top:clamp(20px,4vw,48px)}
+.zoom{border-radius:var(--r-panel);overflow:hidden;aspect-ratio:1264/704;box-shadow:var(--shadow)}
+.zoom img{width:100%;height:100%;object-fit:cover;animation:slowzoom 18s ease-in-out infinite alternate}
+@keyframes slowzoom{from{transform:scale(1)}to{transform:scale(1.035)}}
+.badge-rating{position:absolute;left:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);background:var(--bg);border-radius:var(--r-xl);box-shadow:var(--shadow);padding:12px 18px;display:flex;align-items:center;gap:12px;font-weight:700;text-align:left}
+.badge-rating .r{font-size:24px}
+.badge-rating .stars{color:var(--p-butter);font-size:13px;letter-spacing:1px;display:block;filter:saturate(1.3) brightness(.9)}
+.badge-rating small{display:block;font-weight:500;color:var(--fg-3);font-size:12px}
+.hero-cat{position:absolute;right:clamp(-10px,-1vw,-4px);bottom:-22px;width:clamp(96px,11vw,150px);filter:drop-shadow(0 20px 30px rgba(24,29,49,.16))}
+
+/* stats — type only, hairline separators */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:clamp(40px,6vw,80px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{padding:28px 20px;text-align:center}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat b{display:block;font-size:clamp(30px,3.6vw,48px);font-weight:800;line-height:1;letter-spacing:-.02em}
+.stat span{display:block;margin-top:10px;color:var(--fg-3);font-size:15px;font-weight:500}
+@media (max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}}
+
+/* goals — quiet tiles */
+.goals{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:44px}
+.goal{border-radius:var(--r-xl);padding:22px 18px 20px;min-height:168px;display:grid;grid-template-rows:52px auto;align-content:start;gap:20px;background:var(--panel);transition:transform .25s,background .25s;text-align:left}
+.goal span{display:grid;gap:4px;align-content:start}
+.goal:hover{transform:translateY(-4px)}
+.goal img{width:52px;height:52px;object-fit:contain}
+.goal b{font-size:17px;font-weight:700;line-height:1.2;display:block}
+.goal small{color:var(--fg-3);font-size:13px;font-weight:500}
+@media (max-width:1000px){.goals{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.goals{grid-template-columns:repeat(2,1fr)}}
+
+/* feature modules */
+.feature{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,96px);align-items:center}
+.feature.flip .f-copy{order:2}
+.f-copy{display:grid;gap:24px}
+.f-copy h2{font-size:clamp(32px,3.8vw,50px)}
+.f-copy ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.f-copy li{display:flex;gap:12px;align-items:flex-start;color:var(--fg-2);font-size:17px}
+.f-copy li::before{content:"✓";color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center;flex:0 0 22px;height:22px;border-radius:50%;margin-top:2px;background:var(--green)}
+.f-visual{position:relative;border-radius:var(--r-panel);overflow:hidden;box-shadow:var(--shadow);aspect-ratio:3/2;max-width:100%;background:var(--panel)}
+.f-visual img{width:100%;height:100%;object-fit:cover}
+.f-visual.contain{aspect-ratio:4/5;display:grid;place-items:center;background:#F1F1F1}
+.f-visual.contain img{object-fit:contain;height:100%}
+.f-visual .tag{position:absolute;left:18px;bottom:18px;background:var(--bg);color:var(--fg);border-radius:var(--r-pill);padding:10px 16px;font-size:14px;font-weight:700;box-shadow:var(--shadow);display:flex;align-items:center;gap:8px}
+.f-visual .tag i{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+@media (max-width:900px){.feature{grid-template-columns:1fr}.feature.flip .f-copy{order:0}.f-visual.contain{aspect-ratio:1}
+  .f-copy{text-align:center;justify-items:center}.f-copy .lead{margin-inline:auto}.f-copy ul{justify-items:start;width:fit-content;max-width:100%;justify-self:center}.f-copy li{text-align:left}.tv-brands,.stores{justify-content:center}}
+.tv-brands{display:flex;flex-wrap:wrap;gap:10px}
+.tv-brands .chip img{height:20px;width:20px;border-radius:5px;margin-right:8px}
+.tv-brands .chip.soft{color:var(--fg-2)}
+.stores{display:flex;flex-wrap:wrap;gap:10px}
+.stores img{height:64px;width:auto}
+.devices .stores{gap:18px}
+.devices .stores img{height:76px}
+@media (max-width:600px){.stores,.devices .stores{display:flex;flex-wrap:nowrap;gap:10px;justify-content:center;align-items:center}.stores img,.devices .stores img{height:auto;width:calc((100vw - 32px - 20px)/3);max-width:112px;flex:none;object-fit:contain}.devices .stores{flex-wrap:wrap}}
+
+/* devices — pure photo on neutral */
+.devices{text-align:center;display:grid;gap:26px;justify-items:center}
+.devices>img{width:min(100%,1000px)}
+
+/* marquee of covers */
+.marquee{overflow:hidden;margin-top:40px;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee-track{display:flex;gap:16px;width:max-content;animation:scroll 48s linear infinite}
+@keyframes scroll{to{transform:translateX(-50%)}}
+.pcard{width:216px;display:grid;gap:10px;flex:none}
+.pcard .img{aspect-ratio:1;border-radius:var(--r-m);overflow:hidden;position:relative}
+.pcard .img img{width:100%;height:100%;object-fit:cover}
+.pcard .new{position:absolute;top:10px;left:10px;background:var(--accent);color:var(--on-accent);font-size:12px;font-weight:700;padding:4px 10px;border-radius:var(--r-pill)}
+.pcard b{font-size:15px;font-weight:700}
+.pcard small{color:var(--fg-3);font-size:13px;font-weight:500}
+@media (max-width:600px){.f-copy li.hide-m{display:none}}
+.upd{display:inline-flex;align-items:center;gap:16px;background:var(--t-pink);border:1.5px solid rgba(239,22,176,.35);color:var(--fg-2);border-radius:var(--r-pill);padding:16px 28px 16px 20px;font-size:16px;font-weight:500;text-align:left;max-width:100%;box-shadow:0 12px 32px rgba(239,22,176,.12)}
+.upd b{color:var(--accent);font-weight:800}
+.upd p{margin:0;min-width:0}
+.upd .i{flex:none;width:44px;height:44px;background:#FFFFFF;border-radius:50%;padding:7px;box-sizing:border-box;box-shadow:0 4px 12px rgba(239,22,176,.18)}
+@media (max-width:560px){.upd{border-radius:var(--r-xl);align-items:flex-start;padding:16px 18px;font-size:16px;gap:12px}.upd .i{width:36px;height:36px;padding:6px}}
+
+/* trainers */
+.trainers{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:40px}
+.trainer{text-align:center;display:grid;gap:10px;justify-items:center}
+.trainer img{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover}
+.trainer b{font-size:15px}
+.trainer small{color:var(--fg-3);font-size:13px;font-weight:500}
+@media (max-width:900px){.trainers{grid-template-columns:repeat(3,1fr)}}
+
+/* premium — own identity */
+.premium{border-radius:var(--r-panel);padding:clamp(28px,5vw,72px);position:relative;overflow:hidden;background:linear-gradient(180deg,var(--prem-a),var(--prem-b)),var(--bg);text-align:center;display:grid;gap:28px;justify-items:center}
+.premium .crown{width:clamp(200px,24vw,318px);border-radius:var(--r-xl);-webkit-mask:radial-gradient(ellipse at center,#000 55%,transparent 78%);mask:radial-gradient(ellipse at center,#000 55%,transparent 78%)}
+.premium h2{max-width:14em}
+.premium .lead{max-width:36em}
+.prem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;width:100%;margin-top:12px}
+.prem{background:var(--bg);border-radius:var(--r-xl);padding:14px 14px 20px;display:grid;gap:12px;justify-items:center;box-shadow:var(--shadow);text-align:center}
+.prem .cover{width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--prem-card)}
+.prem .cover img{width:100%;height:100%;object-fit:cover}
+.prem b{font-size:17px;line-height:1.25}
+.prem p{color:var(--fg-3);font-size:14px}
+.prem-row{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;width:100%}
+.prem-row .prem{padding:10px 10px 14px;gap:8px}
+.prem-row .prem b{font-size:13px}
+@media (max-width:1000px){.prem-grid{grid-template-columns:repeat(2,1fr)}.prem-row{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.premium{padding:24px 16px 28px;border-radius:28px}.prem-grid{grid-template-columns:1fr;gap:10px}.prem-grid .prem{grid-template-columns:96px 1fr;justify-items:start;text-align:left;align-items:center;padding:12px;gap:4px 14px}.prem-grid .prem .cover{grid-row:1/3;width:96px}.prem-row{grid-template-columns:repeat(2,1fr);gap:10px}.premium .btn{width:100%;white-space:nowrap;font-size:16px}}
+
+/* reviews */
+.reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+.review{padding:28px;border-radius:var(--r-xl);display:grid;gap:14px;align-content:start;background:var(--panel)}
+.review .stars{color:var(--accent);letter-spacing:2px;font-size:14px}
+.review q{quotes:"«" "»";font-size:19px;line-height:1.4;font-weight:500}
+.review .who{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--fg-2)}
+.review .who i{width:40px;height:40px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-style:normal;font-weight:800;box-shadow:var(--shadow)}
+.review-note{font-size:13px;color:var(--fg-4);margin-top:14px}
+@media (max-width:900px){.reviews{grid-template-columns:1fr}}
+
+/* pricing */
+.timer{display:inline-flex;align-items:center;gap:10px;background:var(--panel);border-radius:var(--r-pill);padding:10px 18px;font-weight:700}
+.timer .d{display:inline-flex;gap:4px}
+.timer .d span{background:var(--bg);box-shadow:var(--shadow);border-radius:8px;padding:2px 8px;min-width:2.4ch;text-align:center}
+@media (max-width:560px){.timer{flex-direction:column;gap:8px;border-radius:var(--r-xl);padding:14px 18px;text-align:center}.timer .d span{padding:6px 10px;font-size:20px}}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px;align-items:stretch}
+.plan{background:var(--bg);border-radius:var(--r-panel);padding:32px 28px;display:grid;gap:18px;align-content:start;position:relative;border:0}
+.plan.hot{box-shadow:0 30px 60px rgba(206,138,255,.18)}
+.plan .ribbon{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);font-size:13px;font-weight:700;padding:7px 14px;border-radius:var(--r-pill);white-space:nowrap;max-width:calc(100% - 56px);overflow:hidden;text-overflow:ellipsis}
+.plan.hot .ribbon{background:linear-gradient(90deg,var(--prem-g1),var(--prem-g2));color:#FFFFFF}
+.plan h3{font-size:24px}
+.plan .sub{color:var(--fg-3);font-size:15px;font-weight:500}
+.price{display:grid;gap:4px}
+.price .old{color:var(--fg-4);text-decoration:line-through;font-weight:600;font-size:16px}
+.price .now{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.price .now small{font-size:14px;font-weight:700;color:var(--accent);background:var(--t-pink);padding:4px 10px;border-radius:var(--r-pill)}
+.price .per{color:var(--fg-3);font-size:14px;font-weight:500}
+.plan ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:15px;color:var(--fg-2)}
+.plan li{display:flex;gap:10px;align-items:flex-start}
+.plan li::before{content:"✓";color:var(--green);font-weight:800;flex:0 0 16px}
+.plan li.plus::before{content:"★";color:var(--accent)}
+.plan .btn{width:100%}
+.plan .gift{background:var(--warm);border-radius:var(--r-m);padding:12px 14px;font-size:14px;font-weight:600;display:flex;gap:10px;align-items:center}
+.plan .gift img{width:28px;height:28px}
+.gifts{background:var(--t-butter);border-radius:16px;padding:14px 16px;display:grid;gap:10px}
+.gifts>b{font-size:14px}
+.gifts ul{display:grid;gap:6px;font-size:14px}
+.gifts li{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.gifts li::before{display:none}
+.gifts li span{color:var(--fg-3);flex:none}
+.gifts li em{font-style:normal;font-weight:600;text-align:right}
+.gifts .total{font-size:14px;color:var(--fg-2);border-top:1px solid color-mix(in srgb,var(--fg) 12%,transparent);padding-top:10px}
+.gifts.hot{background:linear-gradient(135deg,var(--t-pink),var(--t-butter))}
+.guar{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;margin-top:34px;color:var(--fg-3);font-size:14px;font-weight:600}
+.guar span{display:inline-flex;align-items:center;gap:8px}
+.guar img{width:22px;height:22px}
+@media (max-width:560px){.guar{display:grid;grid-template-columns:1fr;gap:14px;justify-items:start;background:var(--panel);border-radius:var(--r-xl);padding:20px 18px;margin-top:22px;font-size:15px;color:var(--fg)}.guar span{gap:12px}.guar img{width:28px;height:28px}}
+@media (max-width:980px){.plans{grid-template-columns:1fr;max-width:520px;margin-inline:auto}.plan.forever{order:1}.plan.hot{order:2}.plan.base{order:3}}
+
+/* faq */
+.faq{max-width:760px;margin:40px auto 0;display:grid;gap:0;border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;font-weight:700;font-size:19px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;font-weight:500;color:var(--fg-3);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 0 14px;color:var(--fg-2);max-width:60ch}details p:last-child{padding-bottom:24px}
+
+/* final */
+.final{text-align:center;display:grid;gap:22px;justify-items:center;padding-block:clamp(40px,6vw,80px)}
+.final .cat{width:clamp(120px,14vw,170px)}
+.final h2{max-width:14em}
+
+footer{padding-block:48px 120px;color:var(--fg-3);font-size:14px;border-top:1px solid var(--line)}
+footer .wrap{display:grid;gap:32px;justify-items:center;text-align:center}
+.press{display:flex;flex-wrap:wrap;gap:22px 36px;align-items:center;justify-content:center;opacity:.7}
+.press img{height:22px;width:auto}
+.press img.tall{height:28px}
+.foot-row{display:flex;flex-wrap:wrap;gap:10px 32px;justify-content:center;align-items:center;line-height:1.5}
+
+/* sticky mobile CTA */
+.sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:55;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px));background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent);display:none}
+.sticky-cta .btn{width:100%}
+.sticky-cta{transform:translateY(110%);transition:transform .3s ease}
+.sticky-cta.show{transform:none}
+.sticky-cta{display:block}.sticky-cta .btn{max-width:420px;margin:0 auto}
+/* mobile type scale */
+@media (max-width:600px){
+  body{font-size:16px;line-height:1.45}
+  h1{font-size:min(40px,9vw);line-height:1.08}
+  h2{font-size:28px;line-height:1.12}
+  h3{font-size:20px}
+  .lead{font-size:16px;line-height:1.45}
+  .eyebrow{font-size:14px}
+  .hero-note{font-size:13px}
+  section{padding-block:48px}
+  .stat{padding:20px 12px}.stat b{font-size:28px}.stat span{font-size:13px;margin-top:6px}
+  .f-copy{gap:18px}.f-copy li{font-size:15px;gap:10px}.f-copy li::before{flex-basis:18px;width:18px;height:18px;background-size:12px;margin-top:3px}.f-copy ul{gap:8px}
+  .goal{min-height:150px;padding:18px 14px 16px}.goal b{font-size:16px}.goal small{font-size:12px}
+  .pcard b{font-size:14px}.pcard small{font-size:12px}
+  .trainer b{font-size:14px}.trainer small{font-size:12px}
+  .prem-grid .prem b{font-size:16px}.prem-grid .prem p{font-size:13px}
+  .review{padding:20px;gap:12px}.review q{font-size:16px}.review .who{font-size:13px}.review .who i{width:34px;height:34px;font-size:13px}.reviews{gap:12px;margin-top:28px}.review-note{font-size:12px}
+  .plan{padding:26px 20px;gap:14px}.plan h3{font-size:22px}.plan .sub{font-size:14px}.price .now{font-size:34px}.price .old{font-size:14px}.price .per{font-size:13px}.plan ul{font-size:14px;gap:8px}.plan .gift{font-size:13px}
+  .faq{margin-top:28px}summary{font-size:17px;padding:18px 0}details p{font-size:15px;padding-bottom:20px}
+  .upd{font-size:15px}
+  .timer{font-size:15px}
+  .goals{margin-top:32px;gap:10px}.trainers{margin-top:28px;gap:12px}.prem-grid{margin-top:4px}
+  .final .lead{font-size:16px}
+  footer{font-size:13px;padding-block:36px 100px}
+}
+/* ===== TARIFFS v12 ===== */
+.plans{grid-template-columns:1fr 1.12fr 1fr;align-items:start;gap:20px;padding-top:22px}
+.plan.forever{margin-top:-22px}
+.plan.forever{box-shadow:0 30px 70px rgba(8,196,8,.16);padding:36px 30px;gap:20px;z-index:1}
+.plan.forever .ribbon{background:var(--green);color:#fff}
+.plan.forever h3{font-size:28px}
+.plan.forever .price .now{font-size:46px}
+.plan.hot{box-shadow:0 20px 50px rgba(206,138,255,.14)}
+.plan.base{box-shadow:none}
+.plan.base .price .now{font-size:36px}
+.pay{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--fg-2);background:var(--chip);border-radius:var(--r-pill);padding:6px 12px;width:max-content}
+.pay i{font-style:normal;color:var(--green)}
+/* подарки — серый, как в «итого» чекаута */
+.gifts{background:var(--chip);border-radius:16px;padding:16px 16px 14px;gap:10px}
+.gifts.hot{background:var(--chip)}
+.gifts>b{font-size:15px;display:flex;gap:8px;align-items:center}
+.gifts ul{gap:8px;font-size:14px}
+.gifts li{display:flex;gap:10px;align-items:flex-start;justify-content:flex-start}
+.gifts li::before{content:"✓";display:block;color:var(--green);font-weight:800;flex:0 0 16px}
+.gifts li.plus::before{content:"★";color:var(--accent)}
+.gifts li span{color:var(--fg-2);flex:1 1 auto;font-weight:500}
+.gifts li em{font-weight:700;color:var(--fg);white-space:nowrap}
+.gifts .total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;font-weight:700;color:var(--fg);border-top:1px solid color-mix(in srgb,var(--fg) 10%,transparent);padding-top:12px;margin-top:2px}
+.gifts .total b{color:var(--green);font-size:20px;font-weight:800;white-space:nowrap}
+.gifts .note{font-size:12.5px;color:var(--fg-3);font-weight:500;margin-top:-4px}
+.gifts.lite{padding:12px 16px;gap:0;display:flex;align-items:center;font-size:14px}
+.gifts.lite::before{content:"🎁";margin-right:8px}
+.gifts.lite em{font-style:normal;font-weight:700;margin-left:4px}
+.worth{display:inline-flex;align-items:center;gap:8px;background:var(--t-mint);color:#077A07;font-weight:700;font-size:13px;border-radius:var(--r-pill);padding:6px 12px;width:max-content}
+:root[data-theme="dark"] .worth{color:#8FE08F}
+@media (max-width:980px){.plans{grid-template-columns:1fr;gap:30px}.plan.forever{margin-top:0}.plan.forever{padding:30px 22px}.plan.forever h3{font-size:26px}.plan.forever .price .now{font-size:42px}}
+@media (max-width:420px){.gifts ul{font-size:13px}.gifts li span{letter-spacing:-.01em}}
+
+
+/* выбор тарифа */
+.plan{cursor:pointer;transition:box-shadow .25s}
+.plan .pick{position:absolute;top:22px;right:22px;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;transition:all .2s}
+.plan.selected .pick{background:var(--green);border-color:var(--green)}
+.plan.selected .pick::after{content:"✓"}
+/* обводка — внешняя, через псевдоэлемент: контент при выборе не сдвигается */
+.plan::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--line);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;transition:padding .2s,inset .2s}
+.plan.forever::before{background:linear-gradient(160deg,#08C408,#8FE08F 60%,#08C408)}
+.plan.hot::before{background:linear-gradient(135deg,var(--prem-g1),var(--prem-g2))}
+.plan.selected::before{padding:4px;inset:-2.5px}
+.plan.base.selected::before{background:var(--green)}
+.plan.base.selected{box-shadow:0 24px 60px rgba(8,196,8,.14)}
+.plan.forever.selected{box-shadow:0 30px 70px rgba(8,196,8,.22)}
+.plan.hot.selected{box-shadow:0 24px 60px rgba(206,138,255,.26)}
+.plan.hot.selected .pick{background:linear-gradient(135deg,var(--prem-g1),var(--prem-g2));border-color:transparent}
+.plan:focus-visible{outline:3px solid var(--green);outline-offset:4px}
+.sticky-cta .btn{display:grid;gap:1px;line-height:1.15;padding:10px 20px}
+.sticky-cta .l1{font-size:17px}.sticky-cta .l2{font-size:12.5px;font-weight:600;opacity:.9}.sticky-cta .btn{transition:background .3s,box-shadow .3s}
+
+/* каталог: чипсы + два ряда обложек (как на чекауте) */
+.catalog{display:grid;gap:18px;margin-top:36px}
+.catalog .marquee{margin-top:0}
+.catalog .cats .marquee-track{gap:10px;animation-duration:26s}
+.catalog .cats span{display:inline-block;padding:10px 18px;border-radius:var(--r-pill);background:var(--chip);color:var(--fg);font-weight:600;font-size:15px;white-space:nowrap}
+.catalog .row1 .marquee-track{gap:14px;animation-duration:55s}
+.catalog .row2 .marquee-track{gap:12px;animation-duration:64s}
+.catalog .marquee-track.rev{animation-name:scroll-rev}
+@keyframes scroll-rev{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.catalog img{display:block;border-radius:16px;object-fit:cover;box-shadow:var(--shadow)}
+.catalog .row1 img{width:150px;height:150px}
+.catalog .row2 img{width:162px;height:162px;border-radius:var(--r-m)}
+@media (max-width:600px){.catalog{gap:10px;margin-top:24px}.catalog .cats span{font-size:14px;padding:8px 14px}.catalog .row1 img{width:120px;height:120px}.catalog .row2 img{width:120px;height:120px}}
+
+/* лавры — соцдоказательство */
+.laurels{display:grid;grid-template-columns:repeat(2,calc((100% - 32px)/3));justify-content:center;gap:16px;margin-top:36px}
+.laurel{background:var(--panel);border-radius:var(--r-xl);padding:22px 16px;display:flex;align-items:center;justify-content:center;gap:12px;text-align:center}
+.laurel>div{display:grid;justify-items:center;gap:4px;min-width:0}
+.laurel img{height:84px;width:auto;flex:none}
+.laurel img.r{transform:scaleX(-1)}
+.laurel b{display:block;font-size:36px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.laurel i{display:block;font-style:normal;font-size:12px;letter-spacing:.14em;color:var(--fg)}
+.laurel small{display:block;font-size:12.5px;font-weight:700;color:var(--fg-3);line-height:1.3;max-width:12em}
+@media (max-width:900px){.laurels{grid-template-columns:repeat(2,calc(50% - 6px));gap:12px;margin-top:26px}.laurel{padding:16px 8px;gap:6px}.laurel img{height:66px}.laurel b{font-size:30px}.laurel small{font-size:12px;max-width:none}}
+.plan{scroll-margin-top:28px}
+.sticky-cta .cta-plan{display:none}.sticky-cta .cta-plan.is-on{display:grid}
+</style>
+</head>
+<body>
+
+<div class="promo"><div class="wrap">
+  <span>🔥 <b>−65%</b> на все тарифы и Премиум</span>
+</div></div>
+
+
+<main id="top">
+
+<!-- ═══ БЛОК hero · роль: обещание ═══
+  Логотип по центру (шапки нет), предзаголовок серый (txt-tertiary), h1 две строки, лид ≤2 строк,
+  ОДНА зелёная кнопка + текстовая ссылка «Как это работает», строка снятия риска, большое фото.
+  Текст h1 — утверждённый tone of voice: удовольствие, не преодоление. Стики-кнопка появляется, когда эта кнопка ушла вверх. -->
+<section class="hero"><div class="wrap">
+  <a class="hero-logo h-in" href="#top" aria-label="FitStars"><img class="only-light" src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/fitstars-logo.webp" alt="FitStars" width="150" height="30"></a>
+  <span class="eyebrow h-in">№1 платформа домашних тренировок в России</span>
+  <h1 class="h-in">Тренируйся дома.<br>Живи <em>в удовольствие.</em></h1>
+  <p class="lead h-in">5 300 видеотренировок от звёздных тренеров — на телевизоре, телефоне или ноутбуке. Без абонемента в зал, без оборудования, от 10 минут в день.</p>
+  <div class="hero-ctas h-in">
+    <a class="btn btn-primary" id="heroCta" href="#pricing">Начать со скидкой 65%</a>
+    <a class="link" href="#tv">Как это работает</a>
+  </div>
+  <p class="hero-note h-in">Гарантия возврата 30 дней · отмена в любой момент</p>
+  <div class="hero-visual reveal">
+    <div class="zoom"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/hero6.webp" alt="Пять женщин разного возраста в одежде FitStars с фирменными аксессуарами" width="1264" height="704"></div>
+    <div class="badge-rating"><span class="r mono">4,9</span><span><span class="stars">★★★★★</span><small>119 818 отзывов в сторах</small></span></div>
+    <img class="hero-cat" src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/assets/Cats/named/wave-hi.png" alt="" width="560" height="560" loading="lazy">
+  </div>
+  <div class="stats">
+    <div class="stat"><b class="mono" data-count="1000000" data-suffix="+" data-fmt="short">1 млн+</b><span>пользователей на платформе</span></div>
+    <div class="stat"><b class="mono" data-count="200000000" data-suffix="+" data-fmt="short">200 млн+</b><span>выполненных тренировок</span></div>
+    <div class="stat"><b class="mono" data-count="361">361</b><span>программа · 4 новые каждый месяц</span></div>
+    <div class="stat"><b class="mono" data-count="74">74</b><span>тренера с дипломами и титулами</span></div>
+  </div>
+</div></section>
+
+<!-- ═══ БЛОК goals · роль: «с чего начнём» — 6 карточек целей на серой подложке --panel, иконки из библиотеки ═══ -->
+<section id="goals"><div class="wrap center">
+  <h2 style="margin-top:16px">Под любую цель<br>в любой день.</h2>
+  <p class="lead" style="margin-top:18px">Выбери, что тебе нужно сегодня, — подберём программу под уровень, время и настроение.</p>
+  <div class="goals">
+    <a class="goal reveal" href="#programs"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/assets/Icons/opt/256/Tape_measure_img.webp" alt="" width="256" height="256" loading="lazy"><span><b>Похудеть</b><small>кардио, интервалы, ходьба</small></span></a>
+    <a class="goal reveal" href="#programs"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/assets/Icons/opt/256/Hand_Flexed_biceps_img.webp" alt="" width="256" height="257" loading="lazy"><span><b>Тонус и сила</b><small>всё тело, пресс, ягодицы</small></span></a>
+    <a class="goal reveal" href="#programs"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/assets/Icons/opt/256/Sports_Mat_img.webp" alt="" width="256" height="256" loading="lazy"><span><b>Спина и осанка</b><small>ЛФК, здоровая шея</small></span></a>
+    <a class="goal reveal" href="#programs"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/assets/Icons/opt/256/Meditation_Lotus3_img.webp" alt="" width="256" height="256" loading="lazy"><span><b>Йога и растяжка</b><small>мягкое утро, пилатес</small></span></a>
+    <a class="goal reveal" href="#programs"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/assets/Icons/opt/256/Clock2_img.webp" alt="" width="256" height="256" loading="lazy"><span><b>15 минут</b><small>когда нет времени</small></span></a>
+    <a class="goal reveal" href="#family"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/assets/Icons/opt/256/Heart_img.webp" alt="" width="256" height="256" loading="lazy"><span><b>Всей семьёй</b><small>мамы, дети, 55+</small></span></a>
+  </div>
+</div></section>
+
+<!-- ═══ БЛОК feature (split) · роль: механизм — фото слева/справа, h2, лид, 3 буллета, чипы брендов. На мобиле всё по центру, список выровнен по левому краю внутри центра ═══ -->
+<section id="tv" style="padding-top:0"><div class="wrap">
+  <div class="feature">
+    <div class="f-copy">
+      <span class="eyebrow">Smart TV</span>
+      <h2>Включил телевизор — начал тренировку.</h2>
+      <p class="lead">Тренер в полный рост на большом экране, таймер и пульс перед глазами, пульт вместо тапов по телефону. Зал — это твоя гостиная.</p>
+      <ul>
+        <li>Приложение FitStars TV для Android TV, Яндекс ТВ и Салют ТВ</li>
+        <li>Открывай на телевизоре — прогресс синхронизируется с телефоном</li>
+        <li>Тренировки от 10 до 60 минут, без оборудования</li>
+      </ul>
+      <div class="tv-brands"><span class="chip"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/ic-atv.webp" alt="" width="96" height="96" loading="lazy">Android TV</span><span class="chip"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/ic-ytv.webp" alt="" width="96" height="96" loading="lazy">Яндекс ТВ</span><span class="chip"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/ic-stv.webp" alt="" width="96" height="96" loading="lazy">Салют ТВ · SberBox</span><span class="chip soft">Xiaomi</span><span class="chip soft">Sony</span><span class="chip soft">Philips</span><span class="chip soft">Haier</span><span class="chip soft">Kivi</span><span class="chip soft">TCL</span></div>
+    </div>
+    <div class="f-visual reveal">
+      <img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/tv7.webp" alt="Выпад перед Smart TV, на экране тренер в той же позе" width="1264" height="848" loading="lazy">
+      <span class="tag"><i></i>Сейчас на ТВ · 08:46 · 115 ккал</span>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═══ БЛОК feature (split, flip) · та же анатомия, зеркально; бейджи сторов — 3 в ряд на мобиле, не переносить ═══ -->
+<section style="padding-top:0"><div class="wrap">
+  <div class="feature flip">
+    <div class="f-copy">
+      <span class="eyebrow">В приложении</span>
+      <h2>Тренер всегда напротив.<br>Даже без телевизора.</h2>
+      <p class="lead">Фирменная бутылка для воды FitStars с магнитным держателем на крышке. Поставил перед ковриком, наклонил экран под себя — и тренер повторяет движение вместе с тобой. Дома, в парке, в отеле.</p>
+      <ul>
+        <li>iOS, Android и RuStore — одна подписка на все устройства</li>
+        <li>Офлайн-режим: скачай и тренируйся без сети</li>
+        <li>Звёзды за каждую тренировку и подарки за 20, 40 и 60 занятий</li>
+      </ul>
+      <div class="stores">
+        <img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/as.webp" alt="App Store" width="224" height="114" loading="lazy"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/gp.webp" alt="Google Play" width="224" height="114" loading="lazy"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/ru.webp" alt="RuStore" width="224" height="114" loading="lazy">
+      </div>
+    </div>
+    <div class="f-visual reveal">
+      <img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/bottle9.webp" alt="Девушка медитирует на коврике, перед ней бутылка FitStars с телефоном в магнитном держателе" width="3072" height="2048" loading="lazy">
+      <span class="tag"><i></i>Медитация · 08:46</span>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═══ БЛОК devices · роль: «везде одно» — одна картинка устройств + 6 бейджей (3+3 на мобиле) ═══ -->
+<section style="padding-top:0"><div class="wrap">
+  <div class="devices reveal">
+    <h2>Один аккаунт.<br>Все экраны.</h2>
+    <p class="lead">Начни на телефоне по дороге домой, продолжи на телевизоре в гостиной. Прогресс, избранное и план — везде одни.</p>
+    <img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/devices.webp" alt="FitStars на телевизоре, ноутбуке, планшете и телефоне" width="1204" height="580" loading="lazy">
+    <div class="stores">
+      <img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/atv.webp" alt="Android TV" width="224" height="114" loading="lazy"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/ytv.webp" alt="Яндекс ТВ" width="224" height="114" loading="lazy"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/stv.webp" alt="Салют ТВ" width="224" height="114" loading="lazy"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/as.webp" alt="App Store" width="224" height="114" loading="lazy"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/gp.webp" alt="Google Play" width="224" height="114" loading="lazy"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/ru.webp" alt="RuStore" width="224" height="114" loading="lazy">
+    </div>
+  </div>
+</div></section>
+
+<!-- ═══ БЛОК catalog · роль: объём продукта ═══
+  Чипсы категорий (быстрее) + ОДИН ряд крупных карточек (медленнее), оба в одну сторону, без паузы на hover.
+  Два ряда в разные стороны — запрещено («сводит с ума»). Под лентой — мятная плашка «Обновляется вся платформа». -->
+<section id="programs" style="padding-top:0"><div class="wrap center">
+  <h2>Каждый месяц — четыре новые программы.</h2>
+  <p class="lead" style="margin-top:18px">Похудение, йога, пилатес, танцы, ЛФК, для мам и для 55+. Уровень — от «никогда не тренировался» до «готов к HYROX».</p>
+</div>
+<div class="catalog" aria-hidden="true">
+  <div class="marquee cats"><div class="marquee-track slow" data-dup><span>Похудение</span><span>Зарядка</span><span>Пилатес</span><span>Йога</span><span>Кардио</span><span>Танцы</span><span>Растяжка</span><span>Силовые</span><span>ЛФК</span><span>Для мам</span><span>55+</span><span>Для мужчин</span><span>Осанка</span><span>Сон и медитации</span></div></div>
+  <div class="marquee"><div class="marquee-track" data-dup>
+    <div class="pcard"><div class="img"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/p1.webp" alt="" width="326" height="326" loading="lazy"></div><b>Лера Буры</b><small>10 тренировок по 15 мин · Лёгкий</small></div>
+    <div class="pcard"><div class="img"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/p2.webp" alt="" width="326" height="326" loading="lazy"><span class="new">Новое</span></div><b>Анастасия Завистовская</b><small>12 тренировок по 7 мин · Средний</small></div>
+    <div class="pcard"><div class="img"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/p3.webp" alt="" width="326" height="326" loading="lazy"><span class="new">Новое</span></div><b>Анастасия Башкирова</b><small>10 тренировок по 21 мин · Лёгкий</small></div>
+    <div class="pcard"><div class="img"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/p4.webp" alt="" width="326" height="326" loading="lazy"></div><b>Юлия Спирина</b><small>6 тренировок по 23 мин · Лёгкий</small></div>
+    <div class="pcard"><div class="img"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/p5.webp" alt="" width="326" height="326" loading="lazy"></div><b>Екатерина Овсюкова</b><small>10 тренировок по 16 мин · Лёгкий</small></div>
+    <div class="pcard"><div class="img"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/p6.webp" alt="" width="326" height="326" loading="lazy"><span class="new">Новое</span></div><b>Наталья Зинурова</b><small>14 тренировок по 25 мин · Средний</small></div>
+    <div class="pcard"><div class="img"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/p7.webp" alt="" width="326" height="326" loading="lazy"></div><b>Ольга Дерендеева</b><small>15 тренировок по 30 мин · Средний</small></div>
+    <div class="pcard"><div class="img"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/p8.webp" alt="" width="326" height="326" loading="lazy"><span class="new">Новое</span></div><b>Ксения Фатеева</b><small>6 тренировок по 21 мин · Лёгкий</small></div>
+</div></div>
+</div>
+<div class="wrap center" style="margin-top:36px"><div class="upd"><img class="i" src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/assets/Icons/opt/256/Sparkles_stars_img.webp" alt="" width="36" height="36" loading="lazy"><p><b>Обновляется вся платформа:</b> новые программы, марафоны, медитации, курсы, рецепты и советы по питанию — новинки каждый месяц.</p></div></div>
+</section>
+
+<!-- ═══ БЛОК trainers · роль: люди — круглые фото с сайта, имя, направление · число занимающихся. Ушедших тренеров не показывать ═══ -->
+<section style="padding-top:0"><div class="wrap center">
+  <span class="eyebrow">74 тренера</span>
+  <h2 style="margin-top:16px">Люди, за которыми хочется повторять.</h2>
+  <p class="lead" style="margin-top:18px">Мастера спорта, балерины, выпускники Лесгафта. Без самоистязания и крика — с техникой, юмором и заботой о новичках.</p>
+  <div class="trainers">
+    <div class="trainer reveal"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/t1.webp" alt="Ольга Дерендеева" width="340" height="340" loading="lazy"><b>Ольга Дерендеева</b><small>тонус, ЛФК · 501 652</small></div>
+    <div class="trainer reveal"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/t9.webp" alt="Кристина Вершинина" width="680" height="680" loading="lazy"><b>Кристина Вершинина</b><small>пилатес · 48 098</small></div>
+    <div class="trainer reveal"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/t4.webp" alt="Анастасия Завистовская" width="340" height="340" loading="lazy"><b>Анастасия Завистовская</b><small>балет, 5 минут · 220 605</small></div>
+    <div class="trainer reveal"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/t2.webp" alt="Михаил Прыгунов" width="340" height="340" loading="lazy"><b>Михаил Прыгунов</b><small>интервальные · 193 364</small></div>
+    <div class="trainer reveal"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/t5.webp" alt="Лера Буры" width="340" height="340" loading="lazy"><b>Лера Буры</b><small>йога · 151 071</small></div>
+    <div class="trainer reveal"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/t6.webp" alt="Виктория Вакулина" width="340" height="340" loading="lazy"><b>Виктория Вакулина</b><small>похудение · 147 912</small></div>
+  </div>
+</div></section>
+
+<!-- ═══ БЛОК premium · своя айдентика: градиент --prem-a/--prem-b, корона, кнопка .btn-prem (единственное исключение из «кнопка всегда зелёная»), сетка карточек-фич с обложками из Figma Products ═══ -->
+<section id="premium" style="padding-top:0"><div class="wrap">
+  <div class="premium reveal">
+    <img class="crown" src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/pm-crown.webp" alt="Премиум" width="318" height="120" loading="lazy">
+    <h2>Всё, что есть у FitStars.<br>И то, чего нет у других.</h2>
+    <p class="lead">Премиум — это не «ещё тренировки». Это марафоны с чатом поддержки, медитации для сна, вся семья в одном аккаунте и ИИ-тренер, который собирает план под тебя.</p>
+    <div class="prem-grid">
+      <div class="prem"><div class="cover"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/pm-marathon.webp" alt="" width="232" height="232" loading="lazy"></div><b>18 марафонов</b><p>Результат за 21 день, чат с тренером и кураторами, два новых каждый месяц</p></div>
+      <div class="prem"><div class="cover"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/pm-visual.webp" alt="" width="232" height="232" loading="lazy"></div><b>Семейный доступ до 5 человек</b><p>У каждого свой профиль, прогресс и звёзды — одна подписка на всех</p></div>
+      <div class="prem"><div class="cover"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/pm-meditation.webp" alt="" width="232" height="232" loading="lazy"></div><b>240 медитаций и сон</b><p>Уснуть за 15 минут, снять тревогу, сказки на ночь детям</p></div>
+      <div class="prem"><div class="cover"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/pm-food.webp" alt="" width="232" height="232" loading="lazy"></div><b>Питание и КБЖУ</b><p>Видеорецепты с калориями, клуб нутрициологов — разбирают твою тарелку</p></div>
+    </div>
+    <div class="prem-row">
+      <div class="prem"><div class="cover"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/pm-ai.webp" alt="" width="232" height="232" loading="lazy"></div><b>ИИ-тренер</b></div>
+      <div class="prem"><div class="cover"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/pm-offline.webp" alt="" width="232" height="232" loading="lazy"></div><b>Офлайн-режим</b></div>
+      <div class="prem"><div class="cover"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/pm-watch.webp" alt="" width="232" height="232" loading="lazy"></div><b>Фит-мониторинг</b></div>
+      <div class="prem"><div class="cover"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/pm-stars.webp" alt="" width="232" height="232" loading="lazy"></div><b>Звёзды ×2</b></div>
+      <div class="prem"><div class="cover"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/pm-program3.webp" alt="" width="464" height="464" loading="lazy"></div><b>Новинки в день выхода</b></div>
+      <div class="prem"><div class="cover"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/pm-support.webp" alt="" width="232" height="232" loading="lazy"></div><b>Поддержка без очереди</b></div>
+    </div>
+    <a class="btn btn-prem" href="#tariff_premium-12-mesyac-new" data-select="premium">Открыть Премиум −65%</a>
+  </div>
+</div></section>
+
+<!-- ═══ БЛОК feature (split) · семейный профиль ═══ -->
+<section id="family" style="padding-top:0"><div class="wrap">
+  <div class="feature">
+    <div class="f-copy">
+      <span class="eyebrow">Семейная подписка</span>
+      <h2>Одна подписка. Вся семья в форме.</h2>
+      <p class="lead">В Премиуме до пяти профилей: детская зарядка утром, пилатес для мамы днём, силовая для папы вечером, «55+» для бабушки по выходным.</p>
+      <ul>
+        <li>Программы для мам, детей, мужчин и 55+</li>
+        <li>Общий телевизор — разные профили, один пульт</li>
+        <li class="hide-m">12 990 ₽ в год на всех — дешевле одного абонемента в зал</li>
+      </ul>
+    </div>
+    <div class="f-visual reveal">
+      <img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/family3.webp" alt="Семья тренируется вместе перед телевизором" width="1264" height="848" loading="lazy">
+      <span class="tag"><i></i>Семейный профиль · 3 из 5</span>
+    </div>
+  </div>
+</div></section>
+
+<!-- ═══ БЛОК proof · роль: соцдоказательство · отзывы и цифры — только из брифа, здесь пример ═══
+  Заголовок → две лавровые плитки шириной с карточку отзыва (1 млн · 4,9) → три отзыва. Отзывы только реальные; черновых пометок на странице не бывает. -->
+<section style="padding-top:0"><div class="wrap">
+  <div class="center"><h2>Нас уже миллион.<br>Присоединяйся.</h2></div>
+  <div class="laurels reveal">
+    <div class="laurel"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/laurel.webp" alt="" width="152" height="533" loading="lazy"><div><b>1 млн</b><small>пользователей на платформе</small></div><img class="r" src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/laurel.webp" alt="" width="152" height="533" loading="lazy"></div>
+    <div class="laurel"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/laurel.webp" alt="" width="152" height="533" loading="lazy"><div><i>★★★★★</i><b>4,9</b><small>в App Store, Google Play и RuStore</small></div><img class="r" src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/laurel.webp" alt="" width="152" height="533" loading="lazy"></div>
+  </div>
+  <div class="reviews">
+    <div class="review reveal"><span class="stars">★★★★★</span><q>Думала, буду отменять, а уже три месяца не могу. Марафоны затягивают — чат, кураторы, 21 день пролетает.</q><span class="who"><i>АК</i>Анна К. · Санкт-Петербург</span></div>
+    <div class="review reveal"><span class="stars">★★★★★</span><q>Купили на всю семью: дочка делает зарядку с котиком, муж — силовые, я — пилатес. Телевизор в гостиной теперь зал.</q><span class="who"><i>МВ</i>Мария В. · Казань</span></div>
+    <div class="review reveal"><span class="stars">★★★★★</span><q>15 минут утром с телефоном на бутылке — и спина перестала болеть. Полгода без пропусков, 190 тренировок.</q><span class="who"><i>ОС</i>Ольга С. · Екатеринбург</span></div>
+  </div>
+</div></section>
+
+<!-- ═══ БЛОК offer · роль: выбор · названия, цены и состав подарков — только из брифа и с чекаута на сегодня; конкретные вещи (коврик, одежда) не обещать ═══
+  Три тарифа, лестница богатства: Навсегда (центр, шире, зелёный градиент) > Премиум (премиум-градиент) > Безлимит (серая рамка).
+  Порядок десктоп: Премиум · Навсегда · Безлимит; мобила: Навсегда → Премиум → Безлимит. Плашки по центру.
+  Кнопок в карточках нет — карточка = радио (.pick), единственная CTA — стики внизу, меняет текст и цвет под выбранный тариф.
+  Обводка выбора — внешняя (::before), контент не сдвигается. Подарки — серый блок, зелёные галочки, «Общая выгода». Цифры подарков — только те, что есть всегда. -->
+<section id="pricing" style="padding-top:0"><div class="wrap">
+  <div class="center stack" style="justify-items:center">
+    <h2>−65%. Единственное, что здесь стало меньше.</h2>
+    <p class="lead">Промокод <b>ЗДОРОВЬЕ</b> уже применён. Все тарифы включают 5 300 тренировок, 361 программу, 266 рецептов и 74 тренера.</p>
+  </div>
+  <div class="plans">
+
+    <div class="plan hot" id="tariff_premium-12-mesyac-new" data-plan="premium" data-slug="premium-12-mesyac-new" data-name="Премиум · 1 год" data-price="12 990 ₽" role="button" tabindex="0">
+      <span class="ribbon">👑 Всё включено</span>
+      <span class="pick" aria-hidden="true"></span><h3>Премиум · 1 год</h3>
+      <p class="sub">Безлимит + семья, марафоны, медитации, ИИ-тренер</p>
+      <div class="price"><span class="old mono">37 115 ₽</span><span class="now mono">12 990 ₽ <small>−65%</small></span><span class="per">или 6 платежей по 2 165 ₽ · сегодня 0 ₽</span></div>
+      <ul><li>Всё из Доступа Навсегда, а также:</li><li class="plus">Семейный доступ до 5 человек</li><li class="plus">18 марафонов с чатом поддержки</li><li class="plus">240 медитаций: сон, стресс, дети</li><li class="plus">ИИ-тренер, офлайн-режим, фит-мониторинг</li><li class="plus">Доступ к FitStars Питание</li></ul>
+      <div class="gifts"><b>🎁 Участвуй и забирай подарки:</b>
+        <ul><li><span>Сертификат за 20 тренировок</span><em>−2 000 ₽</em></li><li><span>Сертификат за 40 тренировок</span><em>−3 000 ₽</em></li><li><span>Дерево за 150 тренировок</span><em>−1 000 ₽</em></li></ul>
+        <p class="total">Общая выгода: <b>−6 000 ₽</b></p></div>
+    </div>
+
+    <div class="plan forever selected" id="tariff_dostup-navsegda" data-plan="forever" data-slug="dostup-navsegda" data-name="Доступ Навсегда" data-price="15 990 ₽" role="button" tabindex="0">
+      <span class="ribbon">🔥 Хит продаж · купили 200 000+ раз</span>
+      <span class="pick" aria-hidden="true"></span><h3>Доступ Навсегда</h3>
+      <p class="sub">Плати один раз — тренируйся всю жизнь. Без продлений и подписок</p>
+      <div class="price"><span class="old mono">49 966 ₽</span><span class="now mono">15 990 ₽ <small>−65%</small></span><span class="per">или 6 платежей по 2 665 ₽ · сегодня 0 ₽</span></div>
+      <ul><li>Все 5 300 тренировок и 361 программа — навсегда</li><li>4 новые программы каждый месяц, всегда бесплатно</li><li>Все устройства, включая Smart TV</li><li class="plus">Премиум на 14 дней в подарок</li></ul>
+      <div class="gifts hot"><b>🎁 Участвуй и забирай подарки:</b>
+        <ul><li><span>Коврик FitStars — сразу при покупке</span><em>−3 000 ₽</em></li><li><span>Сертификат за 20 тренировок</span><em>−2 000 ₽</em></li><li><span>Сертификат за 40 тренировок</span><em>−3 000 ₽</em></li><li><span>Одежда FitStars Shop за 60 тренировок</span><em>−6 000 ₽</em></li><li class="plus"><span>Премиум в подарок</span><em>−990 ₽</em></li><li><span>Дерево за 150 тренировок</span><em>−1 000 ₽</em></li></ul>
+        <p class="total">Общая выгода: <b>−15 990 ₽</b></p>
+        <p class="note">Подарков на сумму тарифа — доступ навсегда выходит бесплатно</p></div>
+    </div>
+
+    <div class="plan base" id="tariff_bezlimit-1-god" data-plan="base" data-slug="bezlimit-1-god" data-name="Безлимит · 1 год" data-price="10 990 ₽" role="button" tabindex="0">
+      <span class="pick" aria-hidden="true"></span><h3>Безлимит · 1 год</h3>
+      <p class="sub">Все тренировки и программы на 12 месяцев</p>
+      <div class="price"><span class="old mono">31 400 ₽</span><span class="now mono">10 990 ₽ <small>−65%</small></span><span class="per">≈ 916 ₽ в месяц</span></div>
+      <ul><li>5 300 видеотренировок</li><li>361 программа + 4 новые в месяц</li><li>266 видеорецептов и 52 курса</li><li>Все устройства, включая Smart TV</li></ul>
+      <div class="gifts"><b>🎁 Участвуй и забирай подарки:</b>
+        <ul><li><span>Сертификат за 20 тренировок</span><em>−2 000 ₽</em></li><li><span>Сертификат за 40 тренировок</span><em>−3 000 ₽</em></li><li><span>Дерево за 150 тренировок</span><em>−1 000 ₽</em></li></ul>
+        <p class="total">Общая выгода: <b>−6 000 ₽</b></p></div>
+    </div>
+
+  </div>
+  <div class="guar">
+    <span><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/assets/Icons/opt/256/Locker_img.webp" alt="" width="256" height="256" loading="lazy">Безопасная оплата</span>
+    <span><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/assets/Icons/opt/256/Refresh2_img.webp" alt="" width="256" height="255" loading="lazy">Возврат денег 30 дней</span>
+    <span><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/assets/Icons/opt/256/Cloud_Chat2_img.webp" alt="" width="256" height="256" loading="lazy">Поддержка 24/7</span>
+    <span><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/assets/Icons/opt/256/Calendar_img.webp" alt="" width="256" height="256" loading="lazy">12 лет на рынке</span>
+  </div>
+</div></section>
+
+<!-- ═══ БЛОК faq · первый вопрос открыт по умолчанию; ответы фактами, без обещаний результата по здоровью ═══ -->
+<section style="padding-top:0"><div class="wrap">
+  <div class="center"><h2>Спрашивают перед стартом</h2></div>
+  <div class="faq">
+    <details open><summary>Мне нужно оборудование?</summary><p>Нет, стартовать можно вообще без ничего: большинство программ — с собственным весом, а где нужны гантели или резинка, это написано на карточке программы.</p><p>Со снаряжением мы помогаем сами: за 20, 40 и 60 тренировок дарим сертификаты в FitStars Shop, а за каждое занятие начисляем звёзды — внутреннюю валюту, которую тоже можно потратить в магазине. Коврик, гантели, резинки, бутылка с держателем для телефона, форма — всё там. Втянулся — экипировался, не доставая кошелёк.</p></details>
+    <details><summary>На каком телевизоре работает FitStars?</summary><p>На любом Smart TV с Android TV (Xiaomi, Sony, Philips, Haier, Kivi, TCL и другие), на Яндекс ТВ и Салют ТВ (SberBox). Приложение FitStars TV ставится из магазина приложений телевизора за минуту. Если у телевизора другая система — открой fitstars.ru в браузере или подключи приставку.</p></details>
+    <details><summary>Что такое семейный доступ?</summary><p>В Премиуме можно добавить до пяти профилей. У каждого — свой прогресс, звёзды, избранное и программы. Подходит для детей, родителей и бабушек с дедушками.</p></details>
+    <details><summary>Я совсем новичок. Справлюсь?</summary><p>Да. Есть программы «Для новичков», «Мягкое утро», «5-минутные тренировки» и «55+». Тренеры показывают облегчённые варианты каждого упражнения, а ИИ-тренер в Премиуме соберёт план по твоему уровню.</p></details>
+    <details><summary>Можно отменить и вернуть деньги?</summary><p>Отменить подписку можно в любой момент в личном кабинете. Если не подошло — вернём деньги в течение 30 дней после покупки.</p></details>
+    <details><summary>Чем Премиум отличается от Безлимита?</summary><p>Безлимит — это все тренировки, программы, рецепты и курсы. Премиум добавляет семейный доступ, марафоны, медитации, ИИ-тренера, офлайн-режим, фит-мониторинг и приоритетную поддержку.</p></details>
+  </div>
+</div></section>
+
+<!-- ═══ БЛОК final · повтор обещания + кнопка ═══ -->
+<section style="padding-top:0"><div class="wrap">
+  <div class="final reveal">
+    <img class="cat" src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/assets/Cats/named/celebrate.png" alt="" width="560" height="560" loading="lazy">
+    <h2>Начни сегодня.<br>Через полгода скажешь себе спасибо.</h2>
+    <p class="lead">−65% по промокоду ЗДОРОВЬЕ действует до конца дня. Первая тренировка — через две минуты после оплаты.</p>
+    <a class="btn btn-primary" href="#pricing">Начать со скидкой 65%</a>
+    <p class="hero-note">Гарантия возврата 30 дней · отмена в любой момент</p>
+  </div>
+</div></section>
+
+</main>
+
+<!-- ═══ footer · всё по центру: «О нас пишут», логотипы прессы, две строки подвала ═══ -->
+<footer><div class="wrap">
+  <div class="stack" style="gap:18px;justify-items:center"><span style="font-weight:700;color:var(--fg-2)">О нас пишут</span>
+  <div class="press"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/pr1.webp" alt="Forbes" class="tall" width="223" height="62" loading="lazy"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/pr2.webp" alt="РБК" width="168" height="48" loading="lazy"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/pr3.webp" alt="Газета.ru" width="277" height="38" loading="lazy"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/pr4.webp" alt="Аргументы и факты" class="tall" width="265" height="74" loading="lazy"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/pr5.webp" alt="Marie Claire" width="262" height="38" loading="lazy"><img src="https://raw.githubusercontent.com/evgorlov/fitstars-ai/main/design/landing/img/pr6.webp" alt="Rusbase" width="222" height="61" loading="lazy"></div></div>
+  <div class="foot-row">
+    <span>© FitStars, 2017–2026 · ООО «Парсек» · Дарим здоровье не выходя из дома</span>
+    <span>Оферта · Политика конфиденциальности · Поддержка 24/7</span>
+  </div>
+</div></footer>
+
+<div class="sticky-cta"><a href="#pricing" class="btn btn-primary cta-plan is-on" data-plan="forever"><span class="l1">Доступ Навсегда · 15 990 ₽</span><span class="l2">Начать со скидкой 65%</span></a><a href="#pricing" class="btn btn-prem cta-plan" data-plan="premium"><span class="l1">Премиум · 1 год · 12 990 ₽</span><span class="l2">Начать со скидкой 65%</span></a><a href="#pricing" class="btn btn-primary cta-plan" data-plan="base"><span class="l1">Безлимит · 1 год · 10 990 ₽</span><span class="l2">Начать со скидкой 65%</span></a></div>
+<!-- оплату и тарифы подключает дизайнер при публикации; здесь только data-plan -->
+
+<script>
+(function(){
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // таймера обратного отсчёта нет и не будет: срочность — только реальной датой акции из брифа
+
+  // выбор тарифа → подпись на sticky-кнопке
+  var plans=document.querySelectorAll('.plan');
+  function pick(el){ plans.forEach(function(p){p.classList.toggle('selected',p===el); p.setAttribute('aria-pressed',p===el)}); document.querySelectorAll('.sticky-cta .cta-plan').forEach(function(a){a.classList.toggle('is-on',a.dataset.plan===el.dataset.plan)}); }
+  document.querySelectorAll('[data-select]').forEach(function(a){ a.addEventListener('click',function(){ var p=document.querySelector('.plan[data-plan="'+a.dataset.select+'"]'); if(p) pick(p); }); });
+  plans.forEach(function(p){ p.addEventListener('click',function(){pick(p)}); p.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(p)} }); });
+  var hc=document.getElementById('heroCta'), sc=document.querySelector('.sticky-cta');
+  if(hc&&sc&&'IntersectionObserver' in window){ new IntersectionObserver(function(es){ var e=es[0]; sc.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top<0); },{threshold:0}).observe(hc); }
+  // marquee: duplicate cards once for a seamless loop
+  document.querySelectorAll('[data-dup]').forEach(function(tr){ tr.innerHTML+=tr.innerHTML; });
+  if(!('IntersectionObserver' in window) || reduce) return;
+  // scroll reveal (visible at rest; motion only on entry)
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(function(el){ if(el.getBoundingClientRect().top<innerHeight*.9) return; io.observe(el); });
+  // count-up for stats
+  function fmt(n,mode){ if(mode==='short'){ if(n>=1e6) return (Math.round(n/1e5)/10).toLocaleString('ru-RU').replace(/,0$/,'')+' млн'; if(n>=1e3) return Math.round(n/1e3)+' тыс.'; } return Math.round(n).toLocaleString('ru-RU'); }
+  var co=new IntersectionObserver(function(es){es.forEach(function(e){ if(!e.isIntersecting) return; co.unobserve(e.target);
+    var el=e.target, target=+el.dataset.count, mode=el.dataset.fmt||'', suf=el.dataset.suffix||'', t0=performance.now(), dur=1400;
+    (function step(t){ var k=Math.min(1,(t-t0)/dur); k=1-Math.pow(1-k,3); el.textContent=fmt(target*k,mode)+(k===1?suf:''); if(k<1) requestAnimationFrame(step); })(t0);
+  });},{threshold:.6});
+  document.querySelectorAll('[data-count]').forEach(function(el){ co.observe(el); });
+})();
+</script>
+
+</body></html>
