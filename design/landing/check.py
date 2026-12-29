@@ -46,7 +46,7 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        if tag in ('script', 'style'):
+        if tag in ('script', 'style', 'title'):
             self.skip += 1
         if tag == 'h1':
             self.h1 += 1
@@ -56,7 +56,7 @@ class Page(HTMLParser):
             self.stack.append(tag)
 
     def handle_endtag(self, tag):
-        if tag in ('script', 'style'):
+        if tag in ('script', 'style', 'title'):
             self.skip = max(0, self.skip - 1)
         if tag in self.stack:
             while self.stack and self.stack.pop() != tag:
@@ -149,6 +149,8 @@ def main():
                 F(f'кот с надписью не для лендинга: {os.path.basename(src)}')
         if src.startswith('http') and not src.startswith(LIB):
             F(f'картинка не из библиотеки FitStars: {src[:80]}')
+        if src.startswith('data:'):
+            continue
         if src.startswith('file://'):
             src = src[7:]
         if not src.startswith('http'):
